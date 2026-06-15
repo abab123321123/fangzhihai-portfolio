@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 妖兽资产 Pipeline 复现</title>
+  <style>
+    :root {
+      --ink: #18211f;
+      --muted: #5d6762;
+      --paper: #f6f3ea;
+      --panel: #fffdf7;
+      --line: #d8d0c1;
+      --dark: #14201d;
+      --deep: #22312c;
+      --red: #8d3224;
+      --gold: #e0bd76;
+      --green: #0aad4b;
+      --blue: #8bb6c9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #ece8dc;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px clamp(20px, 4vw, 64px);
+      color: #f8f1df;
+      background: rgba(20, 32, 29, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: #d9dfd4;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(360px, 1.08fr);
+      gap: clamp(28px, 5vw, 76px);
+      align-items: center;
+      padding: clamp(56px, 8vw, 110px) clamp(20px, 4vw, 64px) 52px;
+      color: #f8f1df;
+      background:
+        linear-gradient(90deg, rgba(20, 32, 29, 0.96) 0%, rgba(20, 32, 29, 0.88) 43%, rgba(20, 32, 29, 0.18) 100%),
+        var(--dark);
+    }
+
+    .kicker {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      margin-top: 18px;
+      max-width: 820px;
+      font-size: clamp(42px, 6vw, 86px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 54px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 22px;
+      line-height: 1.35;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-top: 24px;
+      color: #d5d9d0;
+      font-size: clamp(17px, 2vw, 23px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 6px;
+      border: 1px solid rgba(248, 241, 223, 0.28);
+      color: #f8f1df;
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .button.primary {
+      color: #241b12;
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .hero-media {
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-image {
+      position: relative;
+      min-height: 460px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #23302c;
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      object-fit: contain;
+      background: #050505;
+    }
+
+    .hero-caption {
+      color: #c9cdc6;
+      font-size: 14px;
+    }
+
+    .section {
+      padding: clamp(54px, 7vw, 96px) clamp(20px, 4vw, 64px);
+    }
+
+    .section.dark {
+      color: #f8f1df;
+      background: var(--dark);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 520px);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .dark .section-head p,
+    .dark .body-copy {
+      color: #c9cdc6;
+    }
+
+    .challenge {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin: -12px 0 30px;
+      padding: 18px 20px;
+      border: 1px solid rgba(141, 50, 36, 0.32);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(141, 50, 36, 0.1), rgba(255, 253, 247, 0.84));
+    }
+
+    .challenge b {
+      color: var(--red);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .challenge p {
+      color: #404a45;
+      font-size: 16px;
+    }
+
+    .dark .challenge {
+      border-color: rgba(224, 189, 118, 0.22);
+      border-left-color: #d33a2c;
+      background: linear-gradient(90deg, rgba(141, 50, 36, 0.2), rgba(32, 43, 39, 0.9));
+    }
+
+    .dark .challenge b {
+      color: #f05a46;
+    }
+
+    .dark .challenge p {
+      color: #d5d9d0;
+    }
+
+    .body-copy {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: #343e39;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .dark .tag {
+      border-color: #48554f;
+      color: #f8f1df;
+      background: #202b27;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature {
+      padding: 24px;
+      border-left: 4px solid var(--red);
+      background: var(--panel);
+      border-radius: 6px;
+      min-height: 190px;
+    }
+
+    .feature p {
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(130px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .flow-step {
+      min-height: 180px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+    }
+
+    .flow-step b {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--red);
+      font-size: 15px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .image-grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .image-tile {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .image-tile img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #050505;
+    }
+
+    .image-tile.tall img {
+      aspect-ratio: 3 / 4;
+    }
+
+    .image-tile.portrait-calibration img {
+      aspect-ratio: 16 / 27;
+    }
+
+    .image-tile.auto img {
+      aspect-ratio: auto;
+      object-fit: contain;
+    }
+
+    .tile-text {
+      padding: 16px 18px 18px;
+    }
+
+    .tile-text p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pose-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pose-tags span {
+      padding: 5px 8px;
+      border: 1px solid rgba(232, 220, 192, 0.18);
+      border-radius: 3px;
+      color: #efe6cf;
+      background: rgba(159, 32, 27, 0.18);
+      font-size: 12px;
+    }
+
+    .case-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .case-main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .case-side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .case-showcase {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .case-stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .case-green-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.64fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .case-green-grid .image-tile img {
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .panel {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .dark .panel {
+      border-color: #3f4a44;
+      background: #202b27;
+    }
+
+    .panel p {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .dark .panel p {
+      color: #c9cdc6;
+    }
+
+    .workflow-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .node-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .node {
+      padding: 14px 16px;
+      border-radius: 6px;
+      color: #eef3e9;
+      background: #2c3934;
+      font-size: 14px;
+    }
+
+    .asset-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .asset {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+    }
+
+    .asset b {
+      font-size: 20px;
+    }
+
+    .asset span {
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+      font-size: 14px;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .region-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .region {
+      padding: 18px;
+      border-left: 4px solid var(--red);
+      background: var(--panel);
+      border-radius: 6px;
+    }
+
+    .region p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .region img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      background: #050505;
+    }
+
+    .slide-gallery {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slide-gallery a {
+      display: block;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      text-decoration: none;
+    }
+
+    .slide-gallery img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #050505;
+    }
+
+    .extension-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .extension-card {
+      min-height: 210px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red);
+      background: var(--panel);
+    }
+
+    .extension-card h3 {
+      margin-bottom: 12px;
+    }
+
+    .extension-card p {
+      color: var(--muted);
+    }
+
+    .extension-card b {
+      display: block;
+      margin-top: 18px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+
+    .footer {
+      padding: 42px clamp(20px, 4vw, 64px);
+      color: #c9cdc6;
+      background: #0f1715;
+    }
+
+    .fallback {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background:
+        linear-gradient(135deg, rgba(141, 50, 36, 0.08), rgba(34, 49, 44, 0.08)),
+        #f3f1ea;
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .section-head,
+      .case-layout,
+      .case-showcase,
+      .case-green-grid,
+      .matrix,
+      .workflow-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-grid,
+      .image-grid.three,
+      .asset-row,
+      .slide-gallery,
+      .extension-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        position: static;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links,
+      .actions {
+        gap: 10px;
+      }
+
+      .feature-grid,
+      .image-grid,
+      .image-grid.three,
+      .asset-row,
+      .region-list,
+      .slide-gallery,
+      .extension-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-image,
+      .hero-image img {
+        min-height: 320px;
+      }
+    }
+
+    /* Cinematic dark presentation inspired by official action-RPG product sites. */
+    :root {
+      --ink: #e7e0cf;
+      --muted: #9b988f;
+      --paper: #0b0c0b;
+      --panel: rgba(18, 18, 17, 0.86);
+      --line: rgba(231, 224, 207, 0.12);
+      --dark: #070807;
+      --deep: #111513;
+      --red: #9f201b;
+      --gold: #b99a62;
+      --green: #167a3b;
+      --blue: #6f8790;
+    }
+
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 0, rgba(159, 32, 27, 0.08), transparent 38rem),
+        linear-gradient(180deg, #080908 0%, #12120f 42%, #070807 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.22;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px),
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04), transparent 28rem);
+      mix-blend-mode: overlay;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 74px;
+      padding: 0 clamp(24px, 8vw, 180px);
+      color: #d8d4c8;
+      background: rgba(10, 10, 10, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      position: relative;
+      padding-left: 42px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0eadc;
+    }
+
+    .brand::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(240, 234, 220, 0.72);
+      background:
+        linear-gradient(135deg, transparent 0 35%, rgba(240,234,220,0.85) 35% 45%, transparent 45%),
+        rgba(255,255,255,0.04);
+    }
+
+    .brand::after {
+      content: "CREATURE PIPELINE";
+      display: block;
+      margin-top: -2px;
+      color: rgba(240, 234, 220, 0.58);
+      font-size: 10px;
+      font-family: Georgia, serif;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      gap: clamp(18px, 2vw, 32px);
+      color: rgba(240, 234, 220, 0.78);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .nav-links a:first-child,
+    .nav-links a:nth-child(2) {
+      color: #b72520;
+    }
+
+    .nav-links a:hover {
+      color: #fff7e8;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      place-items: center;
+      overflow: hidden;
+      padding: 110px clamp(20px, 5vw, 80px) 72px;
+      text-align: center;
+      color: #f4ead8;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.86)),
+        linear-gradient(90deg, rgba(0,0,0,0.86), transparent 32%, transparent 68%, rgba(0,0,0,0.9)),
+        url("assets/media/img-78dec0e49cf79c.jpg") center / cover no-repeat;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 74px 0 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 0 28%, rgba(0,0,0,0.62) 70%, rgba(0,0,0,0.92) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.72));
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 190px;
+      background: linear-gradient(180deg, transparent, #0b0c0b 88%);
+    }
+
+    .hero > div:first-child {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 100%);
+      margin-top: 8vh;
+    }
+
+    .hero-media {
+      display: none;
+    }
+
+    .kicker {
+      color: #c4aa72;
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+
+    .hero .kicker {
+      color: rgba(232, 220, 192, 0.52);
+      font-family: Georgia, serif;
+      letter-spacing: 0.38em;
+    }
+
+    h1 {
+      max-width: none;
+      margin-top: 10px;
+      color: #9f201b;
+      font-family: "STXingkai", "KaiTi", "Microsoft YaHei", serif;
+      font-size: clamp(82px, 12vw, 176px);
+      font-weight: 900;
+      line-height: 0.92;
+      text-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.9),
+        0 22px 42px rgba(0, 0, 0, 0.78);
+    }
+
+    .hero h1::after {
+      content: "AI 妖兽资产 Pipeline 复现";
+      display: block;
+      margin-top: 20px;
+      color: rgba(239, 231, 210, 0.9);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: clamp(18px, 2vw, 26px);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 28px auto 0;
+      color: rgba(244, 234, 216, 0.86);
+      font-size: clamp(16px, 1.5vw, 21px);
+      text-shadow: 0 3px 18px rgba(0,0,0,0.9);
+    }
+
+    .tags {
+      justify-content: center;
+      margin-top: 34px;
+    }
+
+    .tag {
+      border-color: rgba(232, 220, 192, 0.28);
+      color: rgba(244, 234, 216, 0.86);
+      background: rgba(0, 0, 0, 0.42);
+      border-radius: 2px;
+      box-shadow: inset 0 0 22px rgba(255,255,255,0.03);
+    }
+
+    .section {
+      position: relative;
+      padding: clamp(72px, 8vw, 120px) clamp(24px, 8vw, 180px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.015), transparent 28%),
+        #0b0c0b;
+      border-top: 1px solid rgba(232, 220, 192, 0.08);
+    }
+
+    .section:nth-of-type(even) {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(159, 32, 27, 0.08), transparent 28rem),
+        #11110f;
+    }
+
+    .section.dark {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(185, 154, 98, 0.06), transparent 26rem),
+        #080908;
+    }
+
+    .section-head {
+      grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.55fr);
+      margin-bottom: 44px;
+    }
+
+    h2 {
+      color: #eee6d2;
+      font-size: clamp(30px, 3.6vw, 56px);
+      line-height: 1.05;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.6);
+    }
+
+    h3 {
+      color: #f0e6cf;
+    }
+
+    .section-head p,
+    .feature p,
+    .panel p,
+    .tile-text p,
+    .region p,
+    .flow-step span,
+    .body-copy {
+      color: rgba(232, 226, 211, 0.62);
+    }
+
+    .feature,
+    .panel,
+    .flow-step,
+    .region,
+    .image-tile,
+    .slide-gallery a {
+      border-color: rgba(232, 220, 192, 0.14);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .feature,
+    .region {
+      border-left-color: var(--red);
+    }
+
+    .challenge {
+      border-color: rgba(232, 220, 192, 0.16);
+      border-left-color: #c62a22;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.22), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.9);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .challenge b {
+      color: #ff5a4a;
+    }
+
+    .challenge p {
+      color: rgba(239, 231, 210, 0.82);
+    }
+
+    .role-section {
+      padding-top: clamp(38px, 5vw, 64px);
+      padding-bottom: clamp(38px, 5vw, 64px);
+    }
+
+    .role-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      padding: clamp(20px, 2.6vw, 30px);
+      border: 1px solid rgba(232, 220, 192, 0.16);
+      border-left: 4px solid #c62a22;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.18), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.92);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .role-card b {
+      color: #ff5a4a;
+      white-space: nowrap;
+      font-size: 16px;
+    }
+
+    .role-card p {
+      color: rgba(239, 231, 210, 0.84);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .dark .challenge {
+      border-color: rgba(232, 220, 192, 0.16);
+      border-left-color: #c62a22;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.22), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.9);
+    }
+
+    .flow-step b {
+      color: #b72520;
+    }
+
+    .image-tile {
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .image-tile img {
+      filter: saturate(0.72) contrast(1.08) brightness(0.86);
+      transition: filter 240ms ease, transform 320ms ease;
+    }
+
+    .image-tile:hover img {
+      filter: saturate(0.95) contrast(1.04) brightness(0.98);
+      transform: scale(1.018);
+    }
+
+    .tile-text {
+      border-top: 1px solid rgba(232, 220, 192, 0.1);
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .node {
+      color: rgba(244, 234, 216, 0.84);
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(232, 220, 192, 0.1);
+      border-left: 3px solid #9f201b;
+    }
+
+    .skill-proof {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      background: rgba(232, 220, 192, 0.12);
+    }
+
+    .skill-card {
+      min-height: 230px;
+      display: grid;
+      align-content: end;
+      padding: clamp(18px, 2.2vw, 28px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)),
+        rgba(15, 16, 15, 0.88);
+    }
+
+    .skill-card b {
+      color: #ff5a4a;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+    }
+
+    .skill-card h3 {
+      margin-top: 10px;
+      color: #f0e6cf;
+      font-size: clamp(20px, 2vw, 28px);
+      line-height: 1.18;
+    }
+
+    .skill-card p {
+      margin-top: 12px;
+      color: rgba(232, 226, 211, 0.68);
+      font-size: 15px;
+    }
+
+    .asset {
+      min-height: 240px;
+      border: 1px solid rgba(232, 220, 192, 0.15);
+      border-radius: 2px;
+      background:
+        linear-gradient(180deg, rgba(10, 60, 30, 0.72), rgba(5, 34, 18, 0.92)),
+        #063f1c;
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.34);
+    }
+
+    .slide-gallery img {
+      filter: saturate(0.65) brightness(0.82);
+    }
+
+    .extension-card {
+      border-color: rgba(232, 220, 192, 0.14);
+      border-left-color: #9f201b;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .extension-card b {
+      color: #c4aa72;
+    }
+
+    .extension-card p {
+      color: rgba(232, 226, 211, 0.62);
+    }
+
+    .footer {
+      color: rgba(232, 226, 211, 0.56);
+      background: #050505;
+      border-top: 1px solid rgba(232, 220, 192, 0.08);
+    }
+
+    @media (max-width: 1100px) {
+      .nav {
+        padding: 0 24px;
+      }
+
+      .hero {
+        padding-top: 120px;
+      }
+
+      .skill-proof {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        position: fixed;
+        height: auto;
+        min-height: 70px;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 18px;
+      }
+
+      .nav-links {
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+
+      .hero {
+        padding-top: 150px;
+      }
+
+      .skill-proof {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">AI 妖兽资产 Pipeline</div>
+    <div class="nav-links">
+      <a href="index.html">入口</a>
+      <a href="#skill">Skill 封装</a>
+      <a href="#pipeline">流程</a>
+      <a href="#workflow">工作流</a>
+      <a href="#matrix">矩阵</a>
+      <a href="#plates">设定稿</a>
+      <a href="#case">案例</a>
+      <a href="#greenscreen">绿幕</a>
+      <a href="#extension">延展</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="kicker">Case 01 / AI Creature Pipeline</div>
+      <h1>志怪妖兽</h1>
+      <p class="lead">基于自建世界观与重构资产，展示从设定输入、规则整理、生成出图到绿幕标准化、资产筛选、联图整理与归档复核的 AI 妖兽资产生产方法。</p>
+      <div class="tags">
+        <span class="tag">Codex Skill 复现节点流</span>
+        <span class="tag">随机 / 指定批量设定稿</span>
+        <span class="tag">索引融图</span>
+        <span class="tag">绿幕三态</span>
+        <span class="tag">中心点联图校准</span>
+        <span class="tag">自动返修闭环</span>
+      </div>
+    </div>
+    <div class="hero-media">
+      <div class="hero-image">
+        <img src="assets/media/img-78dec0e49cf79c.jpg" alt="东方古寺战斗场景联图">
+      </div>
+      <p class="hero-caption">主视觉：角色与示例生物在幻想场景中的空间调度与体量关系。</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section dark role-section" id="disclaimer">
+      <div class="role-card">
+        <b>案例说明</b>
+        <p>说明：本案例为个人重构 Demo，角色、场景与资产均为重新制作，不包含任何公司未公开素材或真实项目内容。</p>
+      </div>
+    </section>
+
+    <section class="section dark role-section" id="role">
+      <div class="role-card">
+        <b>我的职责</b>
+        <p>需求拆解 / 自建世界观与生物规则整理 / Prompt 结构设计 / ComfyUI 流程测试 / Codex Skill 组织 / 资产索引归档 / 绿幕状态校准 / 返修质量审核</p>
+      </div>
+    </section>
+
+    <section class="section dark" id="skill">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Skill Orchestration</div>
+          <h2>Skill 复现节点流</h2>
+        </div>
+        <p>Codex Skill 按节点式逻辑串联设定输入、规则整理、生成出图、绿幕标准化、资产筛选、联图整理和归档复核，每一步产物都进入下一步依赖链。</p>
+      </div>
+      <div class="challenge">
+        <b>岗位价值</b>
+        <p>把 ComfyUI 里需要手动串联、手动找图、手动对齐、手动返修的节点式工作，转成 Codex 可调用的自动化 Skill，解决批量资产生产中路径混乱、版本难追踪、绿幕状态不对齐的问题。</p>
+      </div>
+      <div class="skill-proof">
+        <article class="skill-card">
+          <b>01 / INPUT</b>
+          <h3>设定输入</h3>
+          <p>支持随机抽样，也支持指定区域、类型、母题或战斗定位，批量生成设定候选。</p>
+        </article>
+        <article class="skill-card">
+          <b>02 / INDEX</b>
+          <h3>规则与索引</h3>
+          <p>记录设定编号、来源规则和可用状态，再按索引匹配场景规范图完成视觉资产组合。</p>
+        </article>
+        <article class="skill-card">
+          <b>03 / GREENSCREEN</b>
+          <h3>绿幕标准化</h3>
+          <p>从可用设定和组合结果继续生成绿幕状态，统一安全区、底线、主体完整性和动作语义。</p>
+        </article>
+        <article class="skill-card">
+          <b>04 / REPAIR</b>
+          <h3>归档与复核</h3>
+          <p>自动整理横版/竖版联图，检查中心点、水平线和重心偏移，发现问题后回到对应节点返修。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Pipeline Overview</div>
+          <h2>自动返修生产链</h2>
+        </div>
+        <p>流程从设定输入开始，经过规则整理、生成出图、绿幕标准化和资产筛选，再用横竖版联图检查中心点、水平线和落点，问题项回到对应节点返修。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>让每一步产物都能被下一步自动读取和追踪，解决批量生成时设定、出图、绿幕状态和校准联图之间断链的问题。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>美术规则</h3>
+          <p>区域包、修为等级、主原型、神话母题、器物民俗母题共同控制妖兽的来源感、结构逻辑和区域归属。</p>
+        </div>
+        <div class="feature">
+          <h3>节点逻辑复现</h3>
+          <p>Codex Skill 负责参数组织、索引管理、节点顺序和返修判断；ComfyUI 节点流作为图像执行层完成生成任务。</p>
+        </div>
+        <div class="feature">
+          <h3>交付资产</h3>
+          <p>不仅保留设定稿，也延伸到战斗场景、绿幕动作、死亡姿态和可用于视频 Loop 的素材。</p>
+        </div>
+      </div>
+      <div class="flow" style="margin-top: 28px;">
+        <div class="flow-step"><b>01 设定输入</b><span>随机抽样，或指定区域、原型、母题和战斗定位。</span></div>
+        <div class="flow-step"><b>02 规则整理</b><span>整理世界观字段、生物规则、视觉母题和生成约束。</span></div>
+        <div class="flow-step"><b>03 生成出图</b><span>自动跑出设定候选，并记录编号、参数和来源规则。</span></div>
+        <div class="flow-step"><b>04 绿幕标准化</b><span>输出动作状态素材，统一安全区、底线和主体轮廓。</span></div>
+        <div class="flow-step"><b>05 资产筛选</b><span>检查朝向、接地、尺度、光影和可进入下一阶段的状态。</span></div>
+        <div class="flow-step"><b>06 联图整理</b><span>整理横版/竖版联图，检查中心点、水平线、重心和落点。</span></div>
+        <div class="flow-step"><b>07 归档与复核</b><span>发现偏移、遮挡或状态不一致时，回到对应节点重新生成或校准。</span></div>
+      </div>
+    </section>
+
+    <section class="section dark" id="workflow">
+      <div class="section-head">
+        <div>
+          <div class="kicker">ComfyUI + Codex Skill</div>
+          <h2>生成 / 索引 / 校准</h2>
+        </div>
+        <p>原本分散在图像流程、文件夹、人工命名和人工检查里的步骤，被整理成 Codex 可顺序执行的链路：自动读取上一步产物，自动进入下一阶段。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>不仅要能生成，还要能知道“这张设定来自哪组参数、应该进入哪个场景、绿幕状态是否对齐、偏移后该返修哪一步”。</p>
+      </div>
+      <div class="workflow-columns">
+        <div class="panel">
+          <h3>设定稿节点</h3>
+          <div class="node-list">
+            <div class="node">随机模式：区域包、修为、关卡、原型、神话母题、器物母题自动抽样</div>
+            <div class="node">指定模式：锁定某一类妖兽或某个区域，批量生成可比较的设定稿</div>
+            <div class="node">Prompt 编译：把字段组合成稳定的中文设定稿提示词</div>
+            <div class="node">索引写入：保存设定稿、参数、文件名和可进入下一阶段的候选状态</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>融图与返修</h3>
+          <div class="node-list">
+            <div class="node">索引融图：读取设定稿索引、战斗视角规范图和目标场景，自动组合输入</div>
+            <div class="node">绿幕三态：基于通过融图检查的妖兽，输出待机、眩晕、死亡状态</div>
+            <div class="node">联图校准：自动生成横版水平线、竖版中心线校准图</div>
+            <div class="node">返修闭环：中心点、落点、轮廓或状态不一致时，回到对应节点重跑</div>
+          </div>
+        </div>
+      </div>
+      <div class="image-grid" style="margin-top: 24px;">
+        <article class="image-tile auto">
+          <img src="assets/media/img-3fb960448cfd39.jpg" alt="ComfyUI 工作流截图">
+          <div class="tile-text">
+            <h3>执行层节点证据</h3>
+            <p>记录 Skill 调度后的抽样、Prompt 编译、图像生成、战斗视角规范和输出节点。</p>
+          </div>
+        </article>
+        <article class="image-tile auto">
+          <img src="assets/media/img-2c0b89985d5dff.jpg" alt="ComfyUI 场景融图工作流截图">
+          <div class="tile-text">
+            <h3>场景融图执行链路</h3>
+            <p>由 Skill 组织输入素材与规范图，再交给节点流整合为完整战斗画面。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="matrix">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Batch Ecology</div>
+          <h2>区域妖兽矩阵</h2>
+        </div>
+        <p>单体妖兽规则继续扩展为区域生态矩阵，同一套抽样字段控制区域、修为、原型、母题和战斗定位。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>批量扩展时既要保持区域生态识别，又要避免妖兽只是随机拼贴，重点解决区域材质、体型层级和战斗定位的统一归档。</p>
+      </div>
+      <div class="matrix">
+        <article class="image-tile auto">
+          <img src="assets/media/img-a4c3980ca523e8.jpg" alt="妖兽批量矩阵">
+          <div class="tile-text">
+            <h3>妖兽生态图鉴</h3>
+            <p>批量生成结果可按区域、修为、主原型和战斗定位归档。</p>
+          </div>
+        </article>
+        <div class="region-list">
+          <div class="region"><img src="assets/media/img-6360dc74c3dbac.jpg" alt="寒脊雪原妖兽区域图"><h3>寒脊雪原</h3><p>冷白、灰蓝、霜痕、厚皮、短毛、冰晶和山谷压迫感。</p></div>
+          <div class="region"><img src="assets/media/img-1d56c7afa8ed5c.jpg" alt="银苇湿泽妖兽区域图"><h3>银苇湿泽</h3><p>水青、灰绿、湿泥、芦苇金、鳞片、腮膜和潜伏感。</p></div>
+          <div class="region"><img src="assets/media/img-689741fcc6d4a7.jpg" alt="古庙森庭妖兽区域图"><h3>古庙森庭</h3><p>香灰、残符、木藤、旧庙檐兽、青铜和纸扎母题。</p></div>
+          <div class="region"><img src="assets/media/img-5b341946216067.jpg" alt="残剑荒冢妖兽区域图"><h3>残剑荒冢</h3><p>冷银、铁青、断剑、铁锈、剑气和残魂感。</p></div>
+          <div class="region"><img src="assets/media/img-d84cd6d57a40e3.jpg" alt="沧浪礁岛妖兽区域图"><h3>沧浪礁岛</h3><p>海青、贝壳、珍珠、潮水、盐蚀和水雾感。</p></div>
+          <div class="region"><img src="assets/media/img-b7dedd86f034ac.jpg" alt="白骨荒谷妖兽区域图"><h3>白骨荒谷</h3><p>骨白、土灰、暗褐、幽蓝点缀、骨铃和祭祀痕迹。</p></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section" id="plates">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Creature Design Plates</div>
+          <h2>设定稿与母题生成</h2>
+        </div>
+        <p>母题库覆盖水生精怪、纸扎器物、青铜符咒、面具笼骨等方向，用稳定的结构字段控制东方志怪识别点。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>在白底设定稿中同时讲清物种结构、民俗器物和剪影识别，解决概念好看但无法分类、复用和继续延展的问题。</p>
+      </div>
+      <div class="image-grid three">
+        <article class="image-tile">
+          <img src="assets/media/img-a4c3980ca523e8.jpg" alt="低阶妖兽批量抽样">
+          <div class="tile-text"><h3>区域抽样</h3><p>按区域和低阶妖兽规则批量生成设定稿。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-4cbbf4e66aee71.jpg" alt="水生妖兽设定">
+          <div class="tile-text"><h3>水生志怪</h3><p>保留真实生物结构，同时加入器物、须发和民俗装饰。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-9b375e530becd9.jpg" alt="纸扎笼骨妖物设定">
+          <div class="tile-text"><h3>纸扎笼骨</h3><p>人形残衣、面具、笼骨和符纸形成东方怪谈识别点。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-ca3c46e8cd0e8b.jpg" alt="器物化生妖兽设定">
+          <div class="tile-text"><h3>器物化生</h3><p>金属、锁链、香灰、蜡烛和旧庙纹样构成器灵类妖物。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-fb1561eaf3958f.jpg" alt="羽禽妖兽白底设定稿">
+          <div class="tile-text"><h3>羽禽妖兽</h3><p>长喙、羽冠和骨质护甲形成飞禽类志怪的剪影识别点。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-2ec343609be123.jpg" alt="藤木妖魅白底设定稿">
+          <div class="tile-text"><h3>藤木妖魅</h3><p>枯枝、藤蔓、残衣和面部遮蔽构成森庭类精怪设定。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="case">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Case Study</div>
+          <h2>示例生物资产闭环</h2>
+        </div>
+        <p>示例生物从白底设定进入战斗场景，再拆出绿幕待机、眩晕、死亡状态，用中心线和水平线校准不同状态的落点。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>把示例生物从白底设定推入战斗空间，重点解决朝向、接地、尺度、光影融合，以及站立、眩晕、死亡三态进入镜头时的位置校准。</p>
+      </div>
+      <div class="case-showcase">
+        <div class="case-stack">
+          <article class="image-tile">
+            <img src="assets/media/img-4790fc5d09ee0b.jpg" alt="示例生物战斗场景组合图">
+            <div class="tile-text">
+              <h3>二阶段：进入场景</h3>
+              <p>检查示例生物朝向、承重接地、体量和与角色的对峙关系。</p>
+            </div>
+          </article>
+          <article class="image-tile">
+            <img src="assets/media/img-48a1c84c9cde34.jpg" alt="示例生物绿幕单张">
+            <div class="tile-text">
+              <h3>绿幕单张</h3>
+              <p>统一绿色背景、安全区和主体完整轮廓，便于后期抠像与镜头叠加。</p>
+            </div>
+          </article>
+          <article class="image-tile">
+            <img src="assets/media/img-2f5308940888b5.jpg" alt="示例生物横版水平线联图">
+            <div class="tile-text">
+              <h3>横版水平线联图</h3>
+              <p>站立、眩晕与死亡状态按同一水平线排列，用于动作资产对齐。</p>
+              <div class="pose-tags">
+                <span>水平线校准</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="case-stack">
+          <article class="image-tile">
+            <img src="assets/media/img-c5773a489f8023.jpg" alt="示例生物设定稿">
+            <div class="tile-text">
+              <h3>一阶段：设定稿</h3>
+              <p>白底设定保留侧身和头部特写，明确冰晶毛发、体型比例和面部识别点。</p>
+            </div>
+          </article>
+          <article class="image-tile portrait-calibration">
+            <img src="assets/media/img-a56408e3e42c9a.jpg" alt="示例生物绿幕状态竖版中心线联图">
+            <div class="tile-text">
+              <h3>竖版中心线联图</h3>
+              <p>用中心线检查朝向、落点和重心，确保不同状态进入镜头时位置一致。</p>
+              <div class="pose-tags">
+                <span>站立校准</span>
+                <span>眩晕校准</span>
+                <span>死亡姿态校准</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="greenscreen">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Greenscreen Assets</div>
+          <h2>绿幕资产标准化</h2>
+        </div>
+        <p>绿幕交付统一底线、安全区、动作姿态和主体完整性，待机、眩晕、死亡三态保持同一中心点和可叠加轮廓。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>绿幕不只是换背景，重点解决安全区、底线、眩晕/死亡姿态轮廓和后期叠加一致性，让素材能直接进入剪辑与镜头预演。</p>
+      </div>
+      <div class="asset-row">
+        <div class="asset"><b>标准站姿</b><span>主体完整、留足上方安全区、四足接地、轮廓清楚。</span></div>
+        <div class="asset"><b>战斗姿态</b><span>朝向明确、重心可信、前肢动作可读，可直接进入对峙镜头。</span></div>
+        <div class="asset"><b>死亡姿态</b><span>倒地体态合理，底部水平线统一，方便做镜头衔接。</span></div>
+        <div class="asset"><b>视频 Loop</b><span>呼吸、低吼、尾部、背甲或毛发轻动，服务短片预演。</span></div>
+      </div>
+      <div class="image-grid" style="margin-top: 24px;">
+        <article class="image-tile">
+          <img src="assets/media/img-6fdae0f3918da7.jpg" alt="示例生物眩晕图">
+          <div class="tile-text"><h3>眩晕姿态</h3><p>统一绿色背景，并保持主体与动作轮廓清晰。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-118718d9dcda12.jpg" alt="示例生物死亡图">
+          <div class="tile-text"><h3>死亡姿态</h3><p>倒地姿态与底部水平线统一，方便后续剪辑和叠加。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Scene Fusion QA</div>
+          <h2>引擎内质检</h2>
+        </div>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>进入引擎后不能只看图面好不好看，重点检查镜头内位置、尺度、接地、光影和材质是否经得起实时场景验证。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature"><h3>位置与朝向</h3><p>妖兽必须落在指定区域，眼神、头部和攻击意图明确指向人物。</p></div>
+        <div class="feature"><h3>尺度与接地</h3><p>肩高和人物形成压迫关系，同时脚底与石板、积雪或水面真实接触。</p></div>
+        <div class="feature"><h3>光影与材质</h3><p>匹配场景冷暖光、空气透视、雾化和环境反射，避免白底设定图贴片感。</p></div>
+      </div>
+      <div class="image-grid three" style="margin-top: 24px;">
+        <article class="image-tile"><img src="assets/media/img-91708b49af0123.jpg" alt="古寺庭院联图"></article>
+        <article class="image-tile"><img src="assets/media/img-ca83a0dba322b3.jpg" alt="雪山古寺联图"></article>
+        <article class="image-tile"><img src="assets/media/img-78dec0e49cf79c.jpg" alt="东方古寺巨兽联图"></article>
+      </div>
+    </section>
+
+    <section class="section dark" id="extension">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Transferable Creature Skill</div>
+          <h2>Skill 化延展</h2>
+        </div>
+        <p>同一套规则可以迁移到 Boss、精英怪、宠物、坐骑、技能预警和关卡预演：抽样控制来源，设定稿控制识别，融图控制空间，绿幕状态控制交付。</p>
+      </div>
+      <div class="challenge">
+        <b>延展价值</b>
+        <p>当区域规则、母题索引、动作状态、镜头关系和交付标准被沉淀成 Skill 后，妖兽不再只是单张概念图，而可以继续生长为可检索、可复跑、可质检的生物资产库。</p>
+      </div>
+      <div class="extension-grid">
+        <div class="extension-card">
+          <h3>区域怪物生态库</h3>
+          <p>从雪原、湿泽、森庭、荒冢等区域规则出发，批量生成不同生态位的妖兽，并按区域、原型、修为和战斗定位归档。</p>
+          <b>Skill 化重点：区域规则抽样 + 妖兽矩阵 + 标签索引</b>
+        </div>
+        <div class="extension-card">
+          <h3>Boss / 精英 / 小怪层级</h3>
+          <p>同一物种可以继续拆成首领、精英、普通怪和幼体版本，用体型、剪影、装甲密度和攻击意图建立层级差异。</p>
+          <b>Skill 化重点：体型等级 + 剪影差异 + 战斗定位</b>
+        </div>
+        <div class="extension-card">
+          <h3>宠物 / 坐骑 / 召唤物</h3>
+          <p>把攻击性妖兽规则改写为可驯化版本，保留物种识别，同时补充待机、奔跑、受击、死亡等交付状态。</p>
+          <b>Skill 化重点：设定继承 + 动作状态表 + 绿幕交付</b>
+        </div>
+        <div class="extension-card">
+          <h3>技能与攻击预警图</h3>
+          <p>围绕爪击、扑咬、冲锋、吐息、低吼等动作，延展出技能前摇、地面预警、受击反馈和特效参考。</p>
+          <b>Skill 化重点：动作语义 + 镜头方向 + 引擎可读性</b>
+        </div>
+        <div class="extension-card">
+          <h3>关卡预演与场景融图</h3>
+          <p>把同一妖兽放入不同关卡空间，检查尺度、落点、遮挡、光影和材质，让概念资产提前进入关卡视角验证。</p>
+          <b>Skill 化重点：场景引用 + 尺度接地 + 光影质检</b>
+        </div>
+        <div class="extension-card">
+          <h3>宣传图与后期素材包</h3>
+          <p>从设定稿继续生成关键视觉、视频 Loop、绿幕动作包和横竖版校准联图，覆盖剪辑、动效合成和宣发物料需求。</p>
+          <b>Skill 化重点：安全区 + 水平线/中心线校准 + 后期叠加</b>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+</body>
+</html>

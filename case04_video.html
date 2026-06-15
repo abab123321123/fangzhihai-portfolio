@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>案例四：AI影像短片创作纪事</title>
+  <style>
+    :root {
+      --paper: #070707;
+      --panel: rgba(14, 14, 13, 0.88);
+      --panel-strong: rgba(6, 6, 6, 0.94);
+      --line: rgba(230, 213, 176, 0.16);
+      --ink: #f3ead8;
+      --muted: rgba(237, 226, 204, 0.68);
+      --soft: rgba(237, 226, 204, 0.46);
+      --red: #b2211b;
+      --red-bright: #f04b37;
+      --gold: #c9ad6f;
+      --cyan: #67c6d8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 12%, rgba(103, 198, 216, 0.1), transparent 24rem),
+        radial-gradient(circle at 78% 8%, rgba(178, 33, 27, 0.16), transparent 34rem),
+        linear-gradient(180deg, #050505 0%, #11100d 45%, #050505 100%);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.2;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 6px);
+      mix-blend-mode: overlay;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img,
+    video {
+      display: block;
+      width: 100%;
+      background: #030303;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 30;
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 0 clamp(22px, 7vw, 150px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(5, 5, 5, 0.9);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand {
+      position: relative;
+      padding-left: 42px;
+      color: #f0eadc;
+      font-size: 18px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(240, 234, 220, 0.72);
+      background:
+        linear-gradient(135deg, transparent 0 35%, rgba(240,234,220,0.85) 35% 45%, transparent 45%),
+        rgba(255,255,255,0.04);
+    }
+
+    .brand::after {
+      content: "VIDEO GENERATION";
+      display: block;
+      margin-top: -2px;
+      color: rgba(240, 234, 220, 0.58);
+      font-family: Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: clamp(14px, 2vw, 28px);
+      color: rgba(240, 234, 220, 0.78);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .nav-links a:hover {
+      color: var(--red-bright);
+    }
+
+    .hero {
+      min-height: 96vh;
+      display: grid;
+      align-items: end;
+      padding: 150px clamp(24px, 8vw, 170px) 86px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.88)),
+        linear-gradient(90deg, rgba(0,0,0,0.94), rgba(0,0,0,0.36) 55%, rgba(0,0,0,0.82)),
+        url("assets/media/img-c88f7b425d8672.jpg") center / cover no-repeat;
+    }
+
+    .hero-content {
+      max-width: 1120px;
+    }
+
+    .kicker {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 1060px;
+      margin-top: 12px;
+      color: #f5ecd8;
+      font-size: clamp(46px, 7vw, 108px);
+      line-height: 1.02;
+      letter-spacing: 0;
+      text-shadow: 0 18px 52px rgba(0, 0, 0, 0.86);
+    }
+
+    .lead {
+      max-width: 880px;
+      margin-top: 24px;
+      color: rgba(239, 231, 210, 0.84);
+      font-size: clamp(17px, 1.8vw, 23px);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .hero-meta span,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid rgba(230, 213, 176, 0.2);
+      color: rgba(246, 237, 216, 0.88);
+      background: rgba(0, 0, 0, 0.42);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: clamp(58px, 8vw, 118px) clamp(24px, 8vw, 170px);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(280px, 0.45fr);
+      gap: clamp(24px, 5vw, 72px);
+      align-items: end;
+      margin-bottom: clamp(28px, 5vw, 56px);
+    }
+
+    .section h2 {
+      margin-top: 10px;
+      color: #f2ead8;
+      font-size: clamp(32px, 4.6vw, 68px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .section-head p,
+    .film-intro p,
+    .process-item p,
+    .note {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .role-section {
+      padding-top: clamp(38px, 5vw, 64px);
+      padding-bottom: clamp(38px, 5vw, 64px);
+    }
+
+    .role-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      padding: clamp(20px, 2.6vw, 30px);
+      border: 1px solid var(--line);
+      border-left: 4px solid #c62a22;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.18), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.92);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .role-card b {
+      color: #ff5a4a;
+      white-space: nowrap;
+      font-size: 16px;
+    }
+
+    .role-card p {
+      color: rgba(239, 231, 210, 0.84);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .film-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 3vw, 36px);
+    }
+
+    .film-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.42);
+    }
+
+    .film-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .film-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #030303;
+    }
+
+    .film-media video {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .film-media::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42%;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.7));
+    }
+
+    .film-body {
+      padding: clamp(20px, 3vw, 32px);
+    }
+
+    .film-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+
+    .film-title h3 {
+      color: #f5ecd8;
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.12;
+    }
+
+    .film-title small {
+      flex: 0 0 auto;
+      padding-top: 8px;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+    }
+
+    .film-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: 24px;
+      border: 1px solid rgba(230, 213, 176, 0.14);
+      background: rgba(230, 213, 176, 0.12);
+    }
+
+    .stat {
+      min-height: 82px;
+      display: grid;
+      align-content: center;
+      padding: 13px;
+      background: rgba(0, 0, 0, 0.36);
+    }
+
+    .stat strong {
+      color: #fff4dc;
+      font-size: clamp(24px, 2.8vw, 38px);
+      line-height: 1;
+    }
+
+    .stat span {
+      margin-top: 6px;
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid rgba(230, 213, 176, 0.14);
+      background: rgba(230, 213, 176, 0.12);
+    }
+
+    .process-item {
+      min-height: 210px;
+      display: grid;
+      align-content: end;
+      padding: clamp(18px, 2.4vw, 28px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.22)),
+        var(--panel-strong);
+    }
+
+    .process-item b {
+      color: var(--red-bright);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+    }
+
+    .process-item h3 {
+      margin-top: 10px;
+      color: #f2ead8;
+      font-size: clamp(20px, 2vw, 28px);
+      line-height: 1.18;
+    }
+
+    .process-item p {
+      margin-top: 12px;
+    }
+
+    .showcase {
+      display: grid;
+      gap: clamp(34px, 5vw, 70px);
+    }
+
+    .showcase-row {
+      display: grid;
+      grid-template-columns: minmax(270px, 0.34fr) minmax(0, 0.66fr);
+      gap: clamp(22px, 4vw, 52px);
+      align-items: start;
+    }
+
+    .showcase-copy {
+      position: sticky;
+      top: 104px;
+    }
+
+    .showcase-copy h3 {
+      color: #f5ecd8;
+      font-size: clamp(28px, 3.4vw, 48px);
+      line-height: 1.12;
+    }
+
+    .showcase-copy p {
+      margin-top: 16px;
+      color: var(--muted);
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .asset-tile {
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .asset-tile img {
+      height: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      filter: saturate(0.9) contrast(1.05);
+      transition: transform 360ms ease, filter 260ms ease;
+    }
+
+    .asset-tile:hover img {
+      filter: saturate(1.05) contrast(1.02);
+      transform: scale(1.04);
+    }
+
+    .asset-tile span {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 1;
+      padding: 8px 10px;
+      color: rgba(246, 237, 216, 0.9);
+      background: rgba(0, 0, 0, 0.62);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .clip-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .clip-strip video {
+      aspect-ratio: 16 / 9;
+      height: 100%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .footer {
+      padding: 44px clamp(24px, 8vw, 170px) 70px;
+      color: rgba(237, 226, 204, 0.55);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: #050505;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .section-head,
+      .film-grid,
+      .showcase-row {
+        grid-template-columns: 1fr;
+      }
+
+      .process-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .showcase-copy {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .hero {
+        padding-top: 180px;
+      }
+
+      .asset-grid,
+      .clip-strip,
+      .film-stats,
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .film-title {
+        flex-direction: column;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="index.html">AI 影像短片</a>
+    <div class="nav-links">
+      <a href="index.html">案例入口</a>
+      <a href="#films">短片成片</a>
+      <a href="#workflow">生产链路</a>
+      <a href="#assets">镜头资产</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="kicker">CASE 04 / AI VIDEO SHORT FILMS</div>
+      <h1>AI影像短片创作纪事</h1>
+      <p class="lead">两个短片从概念设定进入分镜拆解，再完成镜头生成、声音设计与对口型合成。成片、镜头资产和声音文件保持同一制作链路，每个镜头都对应明确的来源与用途。</p>
+      <div class="hero-meta">
+        <span>2 个短片成片</span>
+        <span>71 张分镜素材</span>
+        <span>89 段镜头视频</span>
+        <span>声音与对口型资产</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section role-section" id="role">
+      <div class="role-card">
+        <b>我的职责</b>
+        <p>短片概念拆解 / 故事背景整理 / 分镜与镜头资产规划 / 视频生成素材调度 / 声音与对口型素材组织 / 成片压缩与网页播放优化 / 项目页面封装</p>
+      </div>
+    </section>
+
+    <section class="section" id="films">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Final Films</div>
+          <h2>两个短片案例</h2>
+        </div>
+      </div>
+
+      <div class="film-grid">
+        <article class="film-card">
+          <div class="film-media">
+            <video controls preload="metadata" poster="assets/media/img-0790f0d1476107.jpg">
+              <source src="assets/media/vid-570b03b6e32ad6.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="film-body">
+            <div class="film-title">
+              <h3>断线</h3>
+              <small>NOIR / RAIN / PRESSURE</small>
+            </div>
+            <p class="note">《澳门风云：断线》第一集故事背景速览：澳门雨夜，一批原本经港口转运的高价值货物在交接途中突然失踪。负责接货的彬彬声称遭人设局围攻，阿海受伤逃回，却始终沉默不语。事发当晚线人失联、通讯中断、监控空白，像是有人提前知道了完整路线。阿雄意识到，这不是普通黑吃黑，而是内部有人断了线。他给彬彬和阿海三天时间找回货物。表面是追货，暗地里却是查内鬼。而阿海，似乎看见了不该看见的人。</p>
+            <div class="hero-meta">
+              <span>港风犯罪气质</span>
+              <span>对口型合成</span>
+              <span>雨夜仓库光影</span>
+            </div>
+            <div class="film-stats">
+              <div class="stat"><strong>28</strong><span>分镜图</span></div>
+              <div class="stat"><strong>30</strong><span>镜头视频</span></div>
+              <div class="stat"><strong>11</strong><span>声音素材</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card">
+          <div class="film-media">
+            <video controls preload="metadata" poster="assets/media/img-471b83208dd942.jpg">
+              <source src="assets/media/vid-741a1840082e1e.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="film-body">
+            <div class="film-title">
+              <h3>2045 四大名捕</h3>
+              <small>CYBER / ACTION / MYSTERY</small>
+            </div>
+            <p class="note">《2045四大名捕：暗影港》故事背景速览：暗影港是一座悬浮于东南亚虚构群岛的赛博都市。摩天大楼刺破雨幕，霓虹灯光掩盖着疯狂滋长的罪恶。人口贩卖、网络诈骗与地下权力斗争在城市肌理下暗流涌动。法律无法触及阴影深处时，都市名捕成为最后的审判者：先知洞察罪犯心理，旋风以火力粉碎暴力，幽灵以美貌为伪装潜入猎物心脏，黑客掌控数据。针对幕后黑手“金先生”的猎杀网已经张开，猎杀正式开始。</p>
+            <div class="hero-meta">
+              <span>赛博武侠改编</span>
+              <span>角色分镜资产</span>
+              <span>霓虹动作影像</span>
+            </div>
+            <div class="film-stats">
+              <div class="stat"><strong>43</strong><span>分镜图</span></div>
+              <div class="stat"><strong>59</strong><span>镜头视频</span></div>
+              <div class="stat"><strong>1</strong><span>声音氛围</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Production Workflow</div>
+          <h2>从短片概念到最终成片</h2>
+        </div>
+      </div>
+
+      <div class="process-grid">
+        <article class="process-item">
+          <b>01</b>
+          <h3>概念与世界观定位</h3>
+          <p>先锁定类型片气质：犯罪雨夜或赛博动作，再确定主色、场景、角色关系与镜头节奏。</p>
+        </article>
+        <article class="process-item">
+          <b>02</b>
+          <h3>分镜图与关键画面</h3>
+          <p>用关键帧控制角色表演、道具特写、环境氛围和叙事转场，保证每个镜头可单独检查。</p>
+        </article>
+        <article class="process-item">
+          <b>03</b>
+          <h3>镜头视频生成</h3>
+          <p>根据分镜拆分镜头运动：慢推、低角度跟拍、固定特写、雨滴微距与光影变化。</p>
+        </article>
+        <article class="process-item">
+          <b>04</b>
+          <h3>声音与成片封装</h3>
+          <p>补充配音、环境声、音乐氛围和对口型素材，再剪辑成可直接播放的短片案例。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="assets">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Shot Assets</div>
+          <h2>镜头资产</h2>
+        </div>
+      </div>
+
+      <div class="showcase">
+        <section class="showcase-row">
+          <div class="showcase-copy">
+            <span class="chip">短片 01</span>
+            <h3>断线：港风雨夜压迫感</h3>
+            <p>核心视觉围绕湿冷空间、霓虹反射和角色表演。分镜图用于固定人物、场景和道具关系，镜头视频则负责把雨滴、尘埃、推镜和凝视这些“电影感细节”动起来。</p>
+          </div>
+          <div>
+            <div class="asset-grid">
+              <figure class="asset-tile">
+                <img src="assets/media/img-511cdbdf324c06.jpg" alt="澳门后巷雨夜" loading="lazy" decoding="async">
+                <span>雨夜后巷：建立犯罪片氛围</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-639a729c32952d.jpg" alt="废弃仓库内景" loading="lazy" decoding="async">
+                <span>废弃仓库：主冲突空间</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-ba81b2cd274493.jpg" alt="浩然的威压凝视" loading="lazy" decoding="async">
+                <span>角色凝视：压迫感表演</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-847f2536f78c40.jpg" alt="白金戒指特写" loading="lazy" decoding="async">
+                <span>道具特写：身份与威胁暗示</span>
+              </figure>
+            </div>
+            <div class="clip-strip">
+              <video controls muted preload="metadata" poster="assets/media/img-01b0533850ce91.jpg">
+                <source src="assets/media/vid-e1b3d7ab27b95e.mp4" type="video/mp4">
+              </video>
+              <video controls muted preload="metadata" poster="assets/media/img-a043b961a5030b.jpg">
+                <source src="assets/media/vid-6612de2bd714d9.mp4" type="video/mp4">
+              </video>
+              <video controls muted preload="metadata" poster="assets/media/img-632cad73ec5ad6.jpg">
+                <source src="assets/media/vid-775ffb1ad16b6b.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+        </section>
+
+        <section class="showcase-row">
+          <div class="showcase-copy">
+            <span class="chip">短片 02</span>
+            <h3>2045 四大名捕：赛博武侠动作气质</h3>
+            <p>古典职业名号转译成未来都市身份，宴会厅、雨夜枪械、黑客机房、幽灵角色共同搭建类型片世界。镜头资产服务预告片式节奏。</p>
+          </div>
+          <div>
+            <div class="asset-grid">
+              <figure class="asset-tile">
+                <img src="assets/media/img-4762c93d5e3aab.jpg" alt="极乐塔宴会厅" loading="lazy" decoding="async">
+                <span>极乐塔宴会厅：宏大空间建立</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-f2a74dfe643b04.jpg" alt="幽灵步入宴会厅" loading="lazy" decoding="async">
+                <span>幽灵登场：角色气场镜头</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-826ac85969ee27.jpg" alt="旋风雨中指令" loading="lazy" decoding="async">
+                <span>雨中指令：动作线张力</span>
+              </figure>
+              <figure class="asset-tile">
+                <img src="assets/media/img-1289abde3037b3.jpg" alt="黑客代码倒影" loading="lazy" decoding="async">
+                <span>代码倒影：赛博信息层</span>
+              </figure>
+            </div>
+            <div class="clip-strip">
+              <video controls muted preload="metadata" poster="assets/media/img-613650f194b4dc.jpg">
+                <source src="assets/media/vid-44a80e5f0a1057.mp4" type="video/mp4">
+              </video>
+              <video controls muted preload="metadata" poster="assets/media/img-8fd933db5fc5e9.jpg">
+                <source src="assets/media/vid-59f4c667f23a9c.mp4" type="video/mp4">
+              </video>
+              <video controls muted preload="metadata" poster="assets/media/img-1338b2eb7a3bcc.jpg">
+                <source src="assets/media/vid-23aa5ab8c6c716.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-hidden="true"></footer>
+</body>
+</html>

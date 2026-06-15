@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东方幻想生物资产生产管线作品集</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: #19211f;
+      background: #eef0eb;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .page {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      padding: 17mm 19mm;
+      overflow: hidden;
+      background: #f7f6f1;
+      page-break-after: always;
+    }
+
+    .page.dark {
+      color: #f3efe5;
+      background: #17201d;
+    }
+
+    .page.split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 14mm;
+      align-items: stretch;
+    }
+
+    .page-number {
+      position: absolute;
+      right: 18mm;
+      bottom: 10mm;
+      color: #7a807b;
+      font-size: 9px;
+    }
+
+    .dark .page-number {
+      color: #a8aea9;
+    }
+
+    .kicker {
+      color: #8d3224;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin-top: 14mm;
+      font-size: 46px;
+      line-height: 1.08;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin-top: 4mm;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-top: 7mm;
+      color: #47504b;
+      font-size: 16px;
+    }
+
+    .dark .lead,
+    .dark .muted {
+      color: #c9cdc6;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10mm;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 10px;
+      border: 1px solid #c6c0b5;
+      border-radius: 6px;
+      color: #39413d;
+      background: #fffdf7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dark .tag {
+      border-color: #58645d;
+      color: #f3efe5;
+      background: #26312d;
+    }
+
+    .hero-strip {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 96mm;
+      height: 210mm;
+      background:
+        linear-gradient(180deg, rgba(210, 190, 148, 0.16), rgba(141, 50, 36, 0.17)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 18px),
+        #22312c;
+    }
+
+    .hero-panel {
+      position: absolute;
+      right: 16mm;
+      bottom: 20mm;
+      width: 88mm;
+      padding: 7mm;
+      border: 1px solid rgba(243, 239, 229, 0.25);
+      border-radius: 8px;
+      background: rgba(23, 32, 29, 0.72);
+    }
+
+    .hero-panel b {
+      display: block;
+      margin-bottom: 5mm;
+      color: #f3efe5;
+      font-size: 15px;
+    }
+
+    .hero-panel p {
+      color: #c9cdc6;
+      font-size: 11px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7mm;
+      margin-top: 15mm;
+      max-width: 172mm;
+    }
+
+    .metric {
+      min-height: 31mm;
+      padding: 6mm;
+      border-left: 3px solid #8d3224;
+      background: #fffdf7;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 25px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 3mm;
+      color: #626a65;
+      font-size: 11px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14mm;
+      margin-bottom: 9mm;
+    }
+
+    .section-head p {
+      max-width: 104mm;
+      color: #5f6762;
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8mm;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6mm;
+    }
+
+    .card {
+      min-height: 42mm;
+      padding: 6mm;
+      border: 1px solid #d8d0c1;
+      border-radius: 8px;
+      background: #fffdf7;
+    }
+
+    .dark .card {
+      border-color: #3f4a44;
+      background: #202b27;
+    }
+
+    .card p,
+    .caption,
+    .muted {
+      color: #5f6762;
+      font-size: 12px;
+    }
+
+    .dark .card p {
+      color: #c9cdc6;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3mm;
+      margin-top: 4mm;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 38mm;
+      padding: 5mm 4mm;
+      border: 1px solid #d8d0c1;
+      border-radius: 8px;
+      background: #fffdf7;
+    }
+
+    .flow-step::after {
+      content: "";
+      position: absolute;
+      top: 18mm;
+      right: -3mm;
+      width: 3mm;
+      height: 1px;
+      background: #8d3224;
+    }
+
+    .flow-step:last-child::after {
+      display: none;
+    }
+
+    .flow-step b {
+      display: block;
+      margin-bottom: 3mm;
+      color: #8d3224;
+      font-size: 12px;
+    }
+
+    .flow-step span {
+      color: #46504a;
+      font-size: 11px;
+    }
+
+    .node-map {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      margin-top: 8mm;
+    }
+
+    .node-box {
+      padding: 5mm;
+      border: 1px solid #45534c;
+      border-radius: 8px;
+      background: #202b27;
+    }
+
+    .node-title {
+      color: #e7c889;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .node-list {
+      display: grid;
+      gap: 3mm;
+      margin-top: 5mm;
+    }
+
+    .node-list div {
+      padding: 3mm 4mm;
+      border-radius: 6px;
+      color: #f3efe5;
+      background: #2e3a34;
+      font-size: 11px;
+    }
+
+    .plate-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 7mm;
+      margin-top: 7mm;
+    }
+
+    .image-plate {
+      min-height: 82mm;
+      padding: 6mm;
+      border: 1px solid #d8d0c1;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(141,50,36,0.08), rgba(34,49,44,0.08)),
+        #fffdf7;
+    }
+
+    .image-plate.large {
+      min-height: 112mm;
+    }
+
+    .plate-label {
+      display: inline-block;
+      margin-bottom: 5mm;
+      padding: 3px 8px;
+      border-radius: 5px;
+      color: #fffdf7;
+      background: #8d3224;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .plate-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .plate-body {
+      margin-top: 5mm;
+      color: #46504a;
+      font-size: 12px;
+    }
+
+    .rule-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4mm;
+      margin-top: 6mm;
+    }
+
+    .rule-list div {
+      min-height: 20mm;
+      padding: 4mm;
+      border-left: 3px solid #8d3224;
+      background: #fffdf7;
+      font-size: 12px;
+    }
+
+    .asset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5mm;
+      margin-top: 8mm;
+    }
+
+    .asset {
+      min-height: 58mm;
+      padding: 5mm;
+      border-radius: 8px;
+      background: #0db64b;
+      color: #fff;
+    }
+
+    .asset b {
+      display: block;
+      margin-bottom: 24mm;
+      font-size: 12px;
+    }
+
+    .asset span {
+      display: block;
+      padding-top: 4mm;
+      border-top: 1px solid rgba(255,255,255,0.45);
+      font-size: 11px;
+    }
+
+    .quote {
+      margin-top: 12mm;
+      padding: 8mm;
+      border-left: 4px solid #8d3224;
+      color: #2f3733;
+      background: #fffdf7;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .deliverables {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7mm;
+      margin-top: 8mm;
+    }
+
+    .deliverables .card {
+      min-height: 52mm;
+    }
+
+    .small {
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <section class="page dark">
+    <div class="hero-strip"></div>
+    <div class="kicker">AI Creature Design Pipeline Portfolio</div>
+    <h1>东方幻想生物资产生产管线</h1>
+    <p class="lead">从妖兽规则抽样、概念设定、场景联图，到绿幕动作资产与视频 Loop 的完整流程。核心展示的不只是单张图像，而是一套可复用、可扩展、可封装为 Codex Skill 的生产系统。</p>
+    <div class="meta-row">
+      <span class="tag">东方志怪</span>
+      <span class="tag">妖兽设定稿</span>
+      <span class="tag">ComfyUI Workflow</span>
+      <span class="tag">Codex Skill 化</span>
+      <span class="tag">场景融图</span>
+      <span class="tag">绿幕资产</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><strong>2</strong><span>核心工作流：妖兽设定稿生成器 + 战斗视角场景融图器</span></div>
+      <div class="metric"><strong>20+</strong><span>区域、修为、原型、母题、材质、姿态等抽样维度</span></div>
+      <div class="metric"><strong>1 套</strong><span>可迁移到 Codex 的自然语言资产生产 Skill</span></div>
+    </div>
+    <div class="hero-panel">
+      <b>项目定位</b>
+      <p>面向游戏、影视预演、短片和虚拟制作的东方幻想妖兽资产生产方法。重点是稳定生成同一世界观下的生物族群、可用设定稿、场景合成图和后续绿幕动作素材。</p>
+    </div>
+    <div class="page-number">01</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Project Thesis</div>
+        <h2>作品集要讲的不是“会出图”，而是“能建立生产系统”</h2>
+      </div>
+      <p>这套流程把传统概念设计中的世界观规则、物种逻辑、美术风格、镜头调度和资产交付标准拆成可调用模块，适合批量生成又能保持统一审美。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>美术判断</h3>
+        <p>以东方志怪、民俗器物、山海异兽、庙宇镇兽和修仙等级为核心，不把随机词硬拼成“四不像”，而是优先保证来历感、区域归属和生物结构。</p>
+      </div>
+      <div class="card">
+        <h3>自动化链路</h3>
+        <p>随机字段先经过提示词编译，再进入图像生成节点。ComfyUI 负责可视化生产，Codex Skill 负责自然语言调用和流程封装。</p>
+      </div>
+      <div class="card">
+        <h3>交付思维</h3>
+        <p>从设定稿到场景联图，再到绿幕站立、战斗、死亡状态，最终目标是让妖兽资产能进入镜头、剪辑、动效和视频 Loop。</p>
+      </div>
+    </div>
+    <div class="quote">核心价值：把“随机生成”变成“有规则的妖兽生态系统”，把“单张概念图”推进到“可复用资产生产管线”。</div>
+    <div class="page-number">02</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Pipeline Overview</div>
+        <h2>完整生产链路</h2>
+      </div>
+      <p>这条链路可以在 ComfyUI 内节点化执行，也可以被拆成 Codex Skill 的自然语言命令。</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><b>01 需求</b><span>输入区域、修为、关卡定位或一句自然语言目标。</span></div>
+      <div class="flow-step"><b>02 抽样</b><span>从区域包、原型、神话母题、器物母题中生成组合。</span></div>
+      <div class="flow-step"><b>03 编译</b><span>GPT 将随机字段整理成 350-450 字中文生图 Prompt。</span></div>
+      <div class="flow-step"><b>04 设定稿</b><span>输出左全身、右头部/半身特写的工业级妖兽设定图。</span></div>
+      <div class="flow-step"><b>05 场景联图</b><span>把设定稿与战斗视角规范图合成，保持朝向、接地与尺度。</span></div>
+      <div class="flow-step"><b>06 绿幕</b><span>标准化背景、安全区、底线、主体完整性和动作姿态。</span></div>
+      <div class="flow-step"><b>07 交付</b><span>输出设定稿、联图、站立/战斗/死亡姿态与 Loop 素材。</span></div>
+    </div>
+    <div class="grid-2" style="margin-top: 9mm;">
+      <div class="card">
+        <h3>美术线</h3>
+        <p>规则库决定妖兽属于哪里、什么等级、什么气质、如何战斗、如何被观众识别。每个结果都需要能被放进同一东方幻想世界观。</p>
+      </div>
+      <div class="card">
+        <h3>系统线</h3>
+        <p>节点流负责稳定执行，Skill 化后负责把流程变成命令：生成设定稿、批量抽样、场景融合、绿幕三态和目录整理。</p>
+      </div>
+    </div>
+    <div class="page-number">03</div>
+  </section>
+
+  <section class="page dark">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Workflow Architecture</div>
+        <h2>ComfyUI 工作流结构</h2>
+      </div>
+      <p>两个 JSON 工作流分别覆盖“妖兽设定稿生成”和“设定稿进入战斗场景”。这页适合放在作品集后半段，作为技术管线证据。</p>
+    </div>
+    <div class="node-map">
+      <div class="node-box">
+        <div class="node-title">东方妖兽（神话母题）.json</div>
+        <div class="node-list">
+          <div>DPRandomGenerator：区域包、修为、关卡、原型、母题、材质、姿态抽样</div>
+          <div>OpenAIChatConfig + OpenAIChatNode：将字段整理为专业中文 Prompt</div>
+          <div>OpenAIGPTImage1：生成妖兽设定稿，1536x1024，双图并列展示</div>
+          <div>SaveImage / PreviewAny：保存设定稿并预览中间提示词</div>
+        </div>
+      </div>
+      <div class="node-box">
+        <div class="node-title">东方志怪.json</div>
+        <div class="node-list">
+          <div>LoadImage：读取战斗视角规范图和妖兽设定稿</div>
+          <div>ImageBatchMulti：组合场景图、设定图和规范图</div>
+          <div>OpenAIGPTImage1：先出设定稿，再执行战斗视角融图</div>
+          <div>SaveImage：分别保存“妖兽设定稿”和“战斗视角融图”</div>
+        </div>
+      </div>
+    </div>
+    <div class="quote" style="color:#f3efe5;background:#24302b;border-left-color:#e7c889;">Skill 化后的表达：用户不需要理解节点，只需要说“生成一只凌雪极境的低阶妖兽，并输出设定稿与绿幕三态”。</div>
+    <div class="page-number">04</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Rule Library</div>
+        <h2>规则库：让妖兽属于同一个世界</h2>
+      </div>
+      <p>规则库不是简单关键词表，而是控制审美一致性、区域差异、等级压迫感和资产可识别度的设计系统。</p>
+    </div>
+    <div class="rule-list">
+      <div><b>区域包</b><br>雪原、湿地、古林、海岛、剑冢、火山、长城、骨谷、书阁、古塔等，每个区域绑定生态、材质、颜色和气质。</div>
+      <div><b>修为等级</b><br>炼气期、筑基期、结丹期、元婴期、化神期，对应体型、妖化程度、识别特征数量和压迫感。</div>
+      <div><b>主原型</b><br>从真实动物、山海异兽、庙宇镇兽、器物化生和民间精怪中提取结构，不局限十二生肖。</div>
+      <div><b>神话母题</b><br>年兽、镇墓兽、旧神残相、山神遗脉、庙兽、祸斗等，提供东方志怪来源感。</div>
+      <div><b>器物民俗母题</b><br>青铜兽面、黄符、骨铃、祭祀绳结、旧庙檐兽、残钟铜环、神龛碎片等，用作局部识别点。</div>
+      <div><b>负向约束</b><br>避免西方恶魔感、触手堆叠、廉价 CG、过度发光、贴纸式抠图、结构失真和整体灰脏。</div>
+    </div>
+    <div class="page-number">05</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Case Study</div>
+        <h2>案例：青岩角虎妖</h2>
+      </div>
+      <p>该案例展示从设定稿进入战斗场景，再进入绿幕资产的完整闭环。适合作为作品集主案例。</p>
+    </div>
+    <div class="plate-grid">
+      <div class="image-plate large">
+        <span class="plate-label">MAIN CASE</span>
+        <div class="plate-title">设定稿 → 场景联图 → 绿幕三态</div>
+        <p class="plate-body">青岩角虎妖以低伏四足大型妖兽为核心体态，保留蓝青色背甲、粗重前肢、兽面压迫感和东方怪谈旧感。二阶段进入森林/古寺战斗场景后，需要确认朝向、接地、中阶体量和主体完整性；三阶段再进入绿幕标准化，输出站立、战斗、死亡姿态。</p>
+        <p class="plate-body">作品集展示建议：这一区域放最终设定图与绿幕三态图。当前 PDF v1 先保留案例说明，图片可在素材放入项目目录后补齐。</p>
+      </div>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr;gap:5mm;">
+        <div class="card">
+          <h3>目标</h3>
+          <p>把“单只妖兽设定”推进成可进入镜头和后期制作的资产，不停留在概念图阶段。</p>
+        </div>
+        <div class="card">
+          <h3>难点</h3>
+          <p>场景联图必须处理比例、朝向、接地、遮挡、光影和材质环境融合，绿幕阶段还要保持主体完整。</p>
+        </div>
+        <div class="card">
+          <h3>交付</h3>
+          <p>设定稿、战斗场景图、站立绿幕、战斗绿幕、死亡绿幕，以及后续视频 Loop 参考。</p>
+        </div>
+      </div>
+    </div>
+    <div class="page-number">06</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Greenscreen Assets</div>
+        <h2>绿幕资产标准化</h2>
+      </div>
+      <p>绿幕不是简单换背景，而是把妖兽变成后期可用素材：统一底线、动作姿态、主体完整、安全区和边缘质量。</p>
+    </div>
+    <div class="asset-row">
+      <div class="asset"><b>标准站姿</b><span>主体完整、留足上方安全区、四足接地、轮廓清楚。</span></div>
+      <div class="asset"><b>战斗姿态</b><span>朝向明确、重心可信、前肢动作可读，适合进入对峙镜头。</span></div>
+      <div class="asset"><b>死亡姿态</b><span>倒地体态合理，底部水平线统一，方便做镜头衔接。</span></div>
+      <div class="asset"><b>视频 Loop</b><span>呼吸、低吼、尾部、背甲或毛发轻动，服务短片和游戏预演。</span></div>
+    </div>
+    <div class="grid-2" style="margin-top: 8mm;">
+      <div class="card">
+        <h3>质检项</h3>
+        <p>绿幕颜色统一；主体边缘不被宽泛绿色吃掉；脚底不悬浮；头部、背部、尾部不被裁切；动作状态与原设定保持一致。</p>
+      </div>
+      <div class="card">
+        <h3>后续用途</h3>
+        <p>可以进入剪辑、动态分层、镜头预演、游戏 UI 图鉴、短视频包装和概念提案。</p>
+      </div>
+    </div>
+    <div class="page-number">07</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Batch Ecology</div>
+        <h2>区域妖兽矩阵：从单体设计到生态系统</h2>
+      </div>
+      <p>批量抽样页是作品集里的强展示点：让观看者看到你能按世界观区域稳定扩展一整套生物族群。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>凌雪极境</h3><p>冷白、灰蓝、霜痕、厚皮、短毛、冰晶和山谷压迫感，适合雪狼、冰熊、雪鸦、寒蛟等。</p></div>
+      <div class="card"><h3>银叶苇海</h3><p>水青、灰绿、湿泥、芦苇金、鳞片、腮膜和潜伏感，适合蛇、蟾、鱼形和湿地精怪。</p></div>
+      <div class="card"><h3>庙宇古林</h3><p>香灰、残符、木藤、旧庙檐兽、青铜和纸扎母题，适合镇兽、器灵、尸鬼和草木藤精。</p></div>
+      <div class="card"><h3>遗剑冢</h3><p>冷银、铁青、断剑、铁锈、剑气和残魂感，适合锋利轮廓、甲片、骨刺和金属化局部。</p></div>
+      <div class="card"><h3>沧浪海岛</h3><p>海青、贝壳、珍珠、潮水、盐蚀和水雾感，适合水生异兽和海岛灵物。</p></div>
+      <div class="card"><h3>骸谷骨墟</h3><p>骨白、土灰、暗褐、幽蓝点缀、骨铃和祭祀痕迹，适合亡灵、镇墓兽和骨质异化。</p></div>
+    </div>
+    <div class="page-number">08</div>
+  </section>
+
+  <section class="page">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Scene Fusion QA</div>
+        <h2>战斗视角融图的判断标准</h2>
+      </div>
+      <p>场景联图页要让别人看见你的导演和技术美术判断：不是把妖兽贴进背景，而是让它成为空间里真实存在的对象。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>位置与朝向</h3><p>妖兽必须落在指定区域，头部、眼神和攻击意图朝向人物，避免背对角色或偏离叙事焦点。</p></div>
+      <div class="card"><h3>尺度与压迫</h3><p>肩高约为人物 1.2-1.6 倍；既有压迫感，又不能大到吞掉建筑结构。</p></div>
+      <div class="card"><h3>接地与阴影</h3><p>脚底与石板、积雪、水面或台阶发生真实接触，生成接地阴影、压痕和环境遮挡。</p></div>
+      <div class="card"><h3>光影融合</h3><p>匹配场景主光、冷暖反射、空气透视和远近雾化，避免白底设定图直接贴上去。</p></div>
+      <div class="card"><h3>背景保留</h3><p>不重绘整座古寺，不破坏人物服装、动作、站位和伞的关系。</p></div>
+      <div class="card"><h3>负向控制</h3><p>去除红框、说明文字和辅助标记；避免比例失真、悬浮、边缘抠图感和过度特效。</p></div>
+    </div>
+    <div class="page-number">09</div>
+  </section>
+
+  <section class="page dark">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Codex Skill Version</div>
+        <h2>从节点工作流到自然语言 Skill</h2>
+      </div>
+      <p>Skill 化是这套作品集最有技术辨识度的部分：它让非节点用户也能调用同一套美术规则和资产流程。</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Skill 可执行命令示例</h3>
+        <p>生成一只炼气期低阶四足妖兽，区域为凌雪极境，输出设定稿。</p>
+        <p style="margin-top:4mm;">基于这张妖兽设定图，把它融合进雪山古寺战斗场景。</p>
+        <p style="margin-top:4mm;">将这只妖兽生成绿幕站立、战斗、死亡三状态资产。</p>
+      </div>
+      <div class="card">
+        <h3>Skill 封装价值</h3>
+        <p>用户不需要打开 ComfyUI 节点，也不需要记住复杂提示词。Codex 根据自然语言需求选择规则、生成提示词、调用图像模型，并整理输出。</p>
+      </div>
+    </div>
+    <div class="deliverables">
+      <div class="card">
+        <h3>当前可交付</h3>
+        <p>作品集 PDF、原流程 PDF、ComfyUI JSON、案例说明、质检标准和后续图片替换位。</p>
+      </div>
+      <div class="card">
+        <h3>建议补强</h3>
+        <p>把最终设定图、场景联图、绿幕三态图另存到项目目录后，可升级为图版加强版，并导出 16:9 演示 PDF。</p>
+      </div>
+    </div>
+    <div class="quote" style="color:#f3efe5;background:#24302b;border-left-color:#e7c889;">作品集结论：这是一套面向东方幻想内容生产的妖兽资产系统，而不是一次性的 AI 出图实验。</div>
+    <div class="page-number">10</div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 视觉资产 Pipeline 复现案例</title>
+  <style>
+    :root {
+      --paper: #090a09;
+      --panel: rgba(16, 17, 16, 0.88);
+      --line: rgba(232, 220, 192, 0.14);
+      --ink: #f1ead9;
+      --muted: rgba(232, 226, 211, 0.66);
+      --red: #9f201b;
+      --red-bright: #d33a2c;
+      --gold: #c4aa72;
+      --sand: #d9b97a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 70% 12%, rgba(159, 32, 27, 0.12), transparent 30rem),
+        linear-gradient(180deg, #070807 0%, #12120f 48%, #080908 100%);
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.22;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 3px),
+        radial-gradient(circle at 20% 12%, rgba(255,255,255,0.04), transparent 26rem);
+      mix-blend-mode: overlay;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #050505;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 20;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 clamp(24px, 8vw, 180px);
+      color: #d8d4c8;
+      background: rgba(10, 10, 10, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      position: relative;
+      padding-left: 42px;
+      color: #f0eadc;
+      font-size: 18px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(240, 234, 220, 0.72);
+      background:
+        linear-gradient(135deg, transparent 0 35%, rgba(240,234,220,0.85) 35% 45%, transparent 45%),
+        rgba(255,255,255,0.04);
+    }
+
+    .brand::after {
+      content: "PROCESS CASE";
+      display: block;
+      margin-top: -2px;
+      color: rgba(240, 234, 220, 0.58);
+      font-family: Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(14px, 2vw, 28px);
+      color: rgba(240, 234, 220, 0.78);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .nav a {
+      text-decoration: none;
+    }
+
+    .nav-links a:first-child,
+    .nav-links a:nth-child(2) {
+      color: #d33a2c;
+    }
+
+    .hero {
+      min-height: 96vh;
+      display: grid;
+      align-items: end;
+      padding: 150px clamp(24px, 8vw, 180px) 86px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.88)),
+        linear-gradient(90deg, rgba(0,0,0,0.88), transparent 50%, rgba(0,0,0,0.75)),
+        url("assets/media/img-bf2e03f5848b36.jpg") center / cover no-repeat;
+    }
+
+    .hero-content {
+      max-width: 1120px;
+    }
+
+    .kicker {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 1040px;
+      margin-top: 12px;
+      color: #f1ead9;
+      font-size: clamp(44px, 7vw, 108px);
+      line-height: 1.03;
+      letter-spacing: 0;
+      text-shadow: 0 16px 48px rgba(0, 0, 0, 0.82);
+    }
+
+    .lead {
+      max-width: 850px;
+      margin-top: 24px;
+      color: rgba(239, 231, 210, 0.82);
+      font-size: clamp(17px, 1.8vw, 23px);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 34px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border: 1px solid rgba(232, 220, 192, 0.28);
+      border-radius: 2px;
+      color: rgba(244, 234, 216, 0.86);
+      background: rgba(0, 0, 0, 0.42);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: clamp(72px, 8vw, 120px) clamp(24px, 8vw, 180px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.015), transparent 28%),
+        #0b0c0b;
+      border-top: 1px solid rgba(232, 220, 192, 0.08);
+    }
+
+    .section:nth-of-type(even) {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(159, 32, 27, 0.08), transparent 28rem),
+        #11110f;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.55fr);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      color: #eee6d2;
+      font-size: clamp(34px, 4.6vw, 72px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.6);
+    }
+
+    .section-head p,
+    .card p,
+    .image-tile p,
+    .timeline span,
+    .quote {
+      color: var(--muted);
+    }
+
+    .challenge {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin: -8px 0 30px;
+      padding: 18px 20px;
+      border: 1px solid rgba(232, 220, 192, 0.16);
+      border-left: 4px solid #c62a22;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.22), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.9);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .challenge b {
+      color: #ff5a4a;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .challenge p {
+      color: rgba(239, 231, 210, 0.82);
+      font-size: 16px;
+    }
+
+    .role-section {
+      padding-top: clamp(38px, 5vw, 64px);
+      padding-bottom: clamp(38px, 5vw, 64px);
+    }
+
+    .role-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      padding: clamp(20px, 2.6vw, 30px);
+      border: 1px solid rgba(232, 220, 192, 0.16);
+      border-left: 4px solid #c62a22;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(159, 32, 27, 0.18), rgba(255, 255, 255, 0.035)),
+        rgba(15, 16, 15, 0.92);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .role-card b {
+      color: #ff5a4a;
+      white-space: nowrap;
+      font-size: 16px;
+    }
+
+    .role-card p {
+      color: rgba(239, 231, 210, 0.84);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(360px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .quote {
+      padding: 26px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.34);
+      font-size: 16px;
+    }
+
+    .image-tile,
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .image-tile img {
+      object-fit: contain;
+      filter: saturate(0.82) contrast(1.06) brightness(0.9);
+    }
+
+    .tile-text,
+    .card {
+      padding: 18px 20px 20px;
+    }
+
+    h3 {
+      color: #f0e6cf;
+      font-size: 22px;
+      line-height: 1.35;
+    }
+
+    .tile-text p,
+    .card p {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(180px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .timeline div {
+      min-height: 170px;
+      padding: 18px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-radius: 6px;
+      background: rgba(15, 16, 15, 0.84);
+    }
+
+    .timeline b {
+      display: block;
+      margin-bottom: 12px;
+      color: #d33a2c;
+      font-size: 15px;
+    }
+
+    .timeline span {
+      font-size: 14px;
+    }
+
+    .character-table {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .character {
+      min-height: 180px;
+      padding: 18px;
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background: rgba(15, 16, 15, 0.84);
+    }
+
+    .character b {
+      display: block;
+      color: #f0e6cf;
+      font-size: 20px;
+    }
+
+    .character span {
+      display: block;
+      margin-top: 8px;
+      color: var(--sand);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .character p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .checklist div {
+      min-height: 120px;
+      padding: 18px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background: rgba(15, 16, 15, 0.84);
+      color: rgba(239, 231, 210, 0.82);
+      font-weight: 800;
+    }
+
+    .metric-grid,
+    .automation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .metric,
+    .automation-card,
+    .index-row,
+    .chain-step {
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .metric {
+      min-height: 132px;
+      padding: 18px;
+    }
+
+    .metric b {
+      display: block;
+      color: #f65b4c;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .metric span,
+    .automation-card span,
+    .index-row span,
+    .chain-step span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .automation-card {
+      min-height: 210px;
+      padding: 20px;
+    }
+
+    .automation-card h3 {
+      font-size: 20px;
+    }
+
+    .automation-card code,
+    .index-row code,
+    .chain-step code {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 8px;
+      border: 1px solid rgba(232, 220, 192, 0.12);
+      border-radius: 3px;
+      color: #f2d59c;
+      background: rgba(0, 0, 0, 0.38);
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 12px;
+    }
+
+    .dependency-chain {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(180px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .chain-step {
+      min-height: 210px;
+      padding: 18px;
+    }
+
+    .chain-step b {
+      color: #f0e6cf;
+      font-size: 18px;
+    }
+
+    .chain-step strong {
+      display: block;
+      margin-top: 12px;
+      color: #d9b97a;
+      font-size: 13px;
+    }
+
+    .index-table {
+      display: grid;
+      gap: 12px;
+    }
+
+    .index-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 0.6fr) minmax(0, 1fr) minmax(180px, 0.8fr);
+      gap: 18px;
+      align-items: start;
+      padding: 16px 18px;
+    }
+
+    .index-row b {
+      color: #f0e6cf;
+      font-size: 18px;
+    }
+
+    .index-row p {
+      color: rgba(239, 231, 210, 0.78);
+      font-size: 14px;
+    }
+
+    .asset-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .asset-strip .image-tile img {
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .asset-strip .image-tile.tall img {
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
+    }
+
+    .quality-gate {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .quality-card {
+      min-height: 320px;
+      padding: 24px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .quality-card h3 {
+      margin-bottom: 14px;
+    }
+
+    .quality-card ul {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(239, 231, 210, 0.78);
+      font-size: 15px;
+    }
+
+    .quality-card li::marker {
+      color: #d33a2c;
+    }
+
+    .quality-card .note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(232, 220, 192, 0.12);
+      border-radius: 4px;
+      color: #f2d59c;
+      background: rgba(0, 0, 0, 0.34);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .extension-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .extension-card {
+      min-height: 230px;
+      padding: 22px;
+      border: 1px solid rgba(232, 220, 192, 0.14);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)),
+        rgba(15, 16, 15, 0.84);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.3);
+    }
+
+    .extension-card h3 {
+      font-size: 21px;
+    }
+
+    .extension-card p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .extension-card b {
+      display: inline-block;
+      margin-top: 16px;
+      color: #f2d59c;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1160px) {
+      .section-head,
+      .story,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-3,
+      .character-table,
+      .checklist,
+      .metric-grid,
+      .automation-grid,
+      .asset-strip,
+      .quality-gate,
+      .extension-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .index-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        position: static;
+        height: auto;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .hero {
+        min-height: 86vh;
+        padding: 70px 18px 54px;
+      }
+
+      .section {
+        padding: 62px 18px;
+      }
+
+      .grid-3,
+      .character-table,
+      .checklist,
+      .metric-grid,
+      .automation-grid,
+      .asset-strip,
+      .quality-gate,
+      .extension-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .challenge {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="index.html">作品集案例入口</a>
+    <div class="nav-links">
+      <a href="index.html">入口</a>
+      <a href="#automation">自动化</a>
+      <a href="#control">阶段控制</a>
+      <a href="#index">资产索引</a>
+      <a href="#qa">审核</a>
+      <a href="#extension">延展</a>
+      <a href="#quality">质量门</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="kicker">Case 02 / Codex Skill Workflow</div>
+      <h1>AI 视觉资产 Pipeline 复现案例</h1>
+      <p class="lead">基于自建世界观与重构资产完成的自动化生产 Demo：Codex Skill 读取设定文档、阶段索引和依赖表，按主场景、次场景、角色四视图、人物场景、人物特写逐阶段生成并审核。</p>
+      <div class="tags">
+        <span class="tag">Codex Skill</span>
+        <span class="tag">阶段索引</span>
+        <span class="tag">参考图锁定</span>
+        <span class="tag">依赖审计</span>
+        <span class="tag">人工审核回写</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section role-section" id="disclaimer">
+      <div class="role-card">
+        <b>案例说明</b>
+        <p>说明：本案例为个人重构 Demo，角色、场景与资产均为重新制作，不包含任何公司未公开素材或真实项目内容。</p>
+      </div>
+    </section>
+
+    <section class="section role-section" id="role">
+      <div class="role-card">
+        <b>我的职责</b>
+        <p>需求拆解 / 场景与人物资产阶段规划 / Codex Skill 读取与调度设计 / 依赖表与索引规则整理 / 批量生成流程组织 / 阶段审核 / 返修规则与质量门设计</p>
+      </div>
+    </section>
+
+    <section class="section" id="automation">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Skill Automation Evidence</div>
+          <h2>从文档到索引，再到可追踪资产</h2>
+        </div>
+        <p>这个 Demo 的关键不是“出了哪些图”，而是 Codex Skill 如何把设定文档、多个索引表和阶段依赖关系组织成一条可复跑的生产流水线。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>人工出图只能看到结果，自动化案例必须展示“每张图为什么生成、引用了哪些资产、通过了什么审核”。本页重点说明 Codex Skill 在每个阶段控制哪些要素、索引哪些资产。</p>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><b>3</b><span>设定文档输入：世界观 Demo、视觉系统与场景调度、角色群像与提示词标杆。</span></div>
+        <div class="metric"><b>8</b><span>角色四视图索引：character_a 至 character_h，统一记录身份字段、服道化规则和参考图状态。</span></div>
+        <div class="metric"><b>6</b><span>次场景索引：scene_a 至 scene_f，记录空间功能、动作区位、光源与角色可插入区域。</span></div>
+        <div class="metric"><b>29</b><span>实际 PNG 资产：主场景、次场景、四视图、人物场景、人物特写。</span></div>
+      </div>
+      <div class="automation-grid">
+        <div class="automation-card">
+          <h3>输入文档</h3>
+          <span>Skill 读取世界观、视觉系统、场景调度、人物身份和提示词标杆，把自然语言设定拆成可执行字段。</span>
+          <code>world_setting_demo.md</code>
+        </div>
+        <div class="automation-card">
+          <h3>阶段索引</h3>
+          <span>每一类资产都落到独立 TSV：场景、角色、性别、人物场景关系、人物特写关系，方便筛选与复跑。</span>
+          <code>character_view_index.tsv</code>
+        </div>
+        <div class="automation-card">
+          <h3>依赖审计</h3>
+          <span>后续阶段不会凭空出图，先检查上一阶段资产是否存在；缺失依赖时阻断或回修。</span>
+          <code>asset_checklist.tsv</code>
+        </div>
+        <div class="automation-card">
+          <h3>生成日志</h3>
+          <span>记录模型、分辨率、图片通道、任务筛选、尝试次数、耗时、临时文件和最终输出路径。</span>
+          <code>generation_log.txt</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="control">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Stage Control</div>
+          <h2>每个阶段控制什么，引用什么</h2>
+        </div>
+        <p>页面里的“角色设定优先”不是主观口号，而是通过阶段依赖实现：四视图一旦不通过，后续人物场景和人物特写不应该继续刷新。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>该 Demo 采用自建武侠世界观，不套用任何真实项目组织或内部设定。Skill 在阶段 4/5 锁定人物身份和服道化，再把四视图作为参考图传给阶段 6/7，控制角色继承。</p>
+      </div>
+      <div class="dependency-chain">
+        <div class="chain-step"><b>01 主场景</b><span>控制世界观、主光方向、空气透视、边关荒城和江湖暗路。</span><strong>索引资产</strong><code>scene_asset_index.tsv</code></div>
+        <div class="chain-step"><b>05 次场景</b><span>控制空间功能、角色可插入亮区/半亮区、门梁栏井旗索等动作结构。</span><strong>索引资产</strong><code>subscene_asset_index.tsv</code></div>
+        <div class="chain-step"><b>04 角色四视图</b><span>控制脸、发型、体型、职业定妆、配色克制和白底试装。</span><strong>索引资产</strong><code>character_view_index.tsv</code></div>
+        <div class="chain-step"><b>06 人物场景</b><span>引用次场景和角色四视图，控制人物落位、光影、动作关系和身份可读性。</span><strong>索引资产</strong><code>character_scene_index.tsv</code></div>
+        <div class="chain-step"><b>07 人物特写</b><span>引用四视图与人物场景，特写只推近，不换场景、动作和光影。</span><strong>索引资产</strong><code>closeup_shot_index.tsv</code></div>
+      </div>
+    </section>
+
+    <section class="section" id="index">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Asset Index</div>
+          <h2>资产如何被 Skill 索引和复用</h2>
+        </div>
+        <p>索引表让作品集看到的不只是最终图，而是每张图背后的名称、阶段、场景、角色、性别、文件路径和更新时间。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>自动化的价值在于“能复盘、能筛选、能重跑”。例如 character_a 的人物特写依赖 character_a 四视图和 scene_a 人物场景，Skill 会把这两张图作为参考图锁定，而不是重新猜角色。</p>
+      </div>
+      <div class="index-table">
+        <div class="index-row"><b>场景索引</b><p>scene_a 至 scene_f 每个场景都有独立空间功能、光源方向、动作区位和角色可插入区域。</p><code>subscene_outputs/*.png</code></div>
+        <div class="index-row"><b>角色索引</b><p>8 个角色绑定 Gender、Scene、Identity、IntegrationAction、Behavior，角色不是随手取图，而是从人物字段生成。</p><code>character_profile_index.tsv</code></div>
+        <div class="index-row"><b>人物场景索引</b><p>把场景与角色绑定：scene_a + character_a、scene_b + character_b、scene_c + character_c 等。</p><code>character_scene_outputs/*.png</code></div>
+        <div class="index-row"><b>人物特写索引</b><p>人物特写继承人物场景动作/区位/光影，单角色、脸部可读，但不做平光肖像。</p><code>closeup_shot_outputs/*.png</code></div>
+      </div>
+      <div class="asset-strip" style="margin-top: 22px;">
+        <article class="image-tile"><img src="assets/media/img-01e39d0f056264.jpg" alt="示例次场景资产"><div class="tile-text"><h3>次场景</h3><p>空间先行，给人物场景预留可插入区域。</p></div></article>
+        <article class="image-tile tall"><img src="assets/media/img-d6c90f85058549.jpg" alt="示例角色四视图"><div class="tile-text"><h3>角色四视图</h3><p>白底锁定人物身份、服道化和轮廓。</p></div></article>
+        <article class="image-tile"><img src="assets/media/img-d7d68f71038c12.jpg" alt="示例人物场景资产"><div class="tile-text"><h3>人物场景</h3><p>引用场景和四视图，检查人物落位。</p></div></article>
+        <article class="image-tile tall"><img src="assets/media/img-6f4199f082ad6d.jpg" alt="示例人物特写资产"><div class="tile-text"><h3>人物特写</h3><p>继承动作与空间，只推进单人镜头。</p></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="qa">
+      <div class="section-head">
+        <div>
+          <div class="kicker">QA And Re-run Rules</div>
+          <h2>审核不是看好不好看，而是决定能否进入下一阶段</h2>
+        </div>
+        <p>阶段审核表记录 AI 预审、人工状态、问题和建议。失败时不是随意重画，而是回到对应依赖阶段。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>自动化流水线最怕错误资产继续污染后续阶段，所以该 Demo 把审核规则写成阶段门：四视图同脸或同服装模板，先重做四视图；人物特写失败，先修人物场景。</p>
+      </div>
+      <div class="checklist">
+        <div>主场景：检查主光方向、空气透视、暗部可读和江湖世界观。</div>
+        <div>次场景：检查空间功能、光源、角色可插入区域和生活化布景。</div>
+        <div>角色四视图：检查脸、发型、体型、职业定妆差异和白底试装。</div>
+        <div>人物场景：检查人物是否继承四视图，落点、光影和动作关系是否成立。</div>
+        <div>人物特写：检查继承人物场景动作/区位/光影，单角色脸部可读但非平光肖像。</div>
+        <div>依赖审计：缺依赖不继续；重跑时通过阶段、任务名和参考图锁定目标。</div>
+      </div>
+      <div class="quote" style="margin-top: 22px;">
+        生成记录示例：模型 image2、quality high、resolution 2k；图片通道 grsai；并发 1、失败重试 3；任务名筛选“character_a”；阶段 7 自动传入“character_a_view”和“scene_a_character_a”作为参考图，完成后写入最终输出路径。
+      </div>
+    </section>
+
+    <section class="section" id="outputs">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Tracked Outputs</div>
+          <h2>可追踪的阶段产物</h2>
+        </div>
+        <p>这里仍展示结果图，但结果图被放回索引和依赖链里看：每张图都有阶段位置、上游资产和审核规则。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>这些图不是一次性手工挑图，而是由 Skill 按阶段生成、按索引管理、按依赖关系复用的资产结果。</p>
+      </div>
+      <div class="grid-2">
+        <article class="image-tile">
+          <img src="assets/media/img-cf04135afe012c.jpg" alt="示例世界观从大纲到资产的转译关系">
+          <div class="tile-text">
+            <h3>大纲转资产映射</h3>
+            <p>故事大纲被拆成主场景、次场景、人物资产、识别道具和行为镜头。</p>
+          </div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-bf2e03f5848b36.jpg" alt="示例主场景">
+          <div class="tile-text"><h3>01 主场景</h3><p>建立自建世界观，写入主场景索引。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-c04dfd90f1ef34.jpg" alt="示例次场景拼图">
+          <div class="tile-text"><h3>05 次场景</h3><p>6 个动作空间进入次场景索引。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-6c68c1697653ba.jpg" alt="示例人物四视图">
+          <div class="tile-text"><h3>04 角色四视图</h3><p>8 个角色进入四视图索引，作为后续参考图。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-271ebc2a7bdbd2.jpg" alt="示例人物场景融图">
+          <div class="tile-text"><h3>06 人物场景</h3><p>绑定场景与角色，引用场景图和四视图。</p></div>
+        </article>
+        <article class="image-tile">
+          <img src="assets/media/img-9d92e11a1e646d.jpg" alt="示例人物特写行为镜头">
+          <div class="tile-text"><h3>07 人物特写</h3><p>继承人物场景，推进单角色行为镜头。</p></div>
+        </article>
+        <article class="card">
+          <h3>案例结论</h3>
+          <p>这个 Demo 的自动化价值在于：从文档字段、索引表、依赖审计到阶段审核，Codex Skill 能把“故事设定”变成“可复跑、可筛选、可回修”的图像资产生产系统。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="extension">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Transferable Skill Pattern</div>
+          <h2>举一反三：万物皆可 Skill 化</h2>
+        </div>
+        <p>该案例表面是角色资产 Demo，本质是一套“文档输入、要素拆解、资产索引、依赖生成、质量审核”的 Skill 模式。换一类内容，只要规则、索引和审核标准能写清，就可以继续扩展。</p>
+      </div>
+      <div class="challenge">
+        <b>延展价值</b>
+        <p>这套方法把重复制作需求沉淀为 Skill，把审美判断沉淀为规则，把素材流转沉淀为索引，把试错过程沉淀为可追踪日志；因此它可以从单个案例扩展为多类内容生产工具。</p>
+      </div>
+      <div class="extension-grid">
+        <div class="extension-card">
+          <h3>剧本到影视道具</h3>
+          <p>从剧本里抽取黑箱、账册、通缉榜、红绳、断钥匙等叙事物件，生成道具设定、使用镜头、材质规则和连续性检查表。</p>
+          <b>Skill 化重点：物件线索索引 + 场次引用 + 道具连续性审核</b>
+        </div>
+        <div class="extension-card">
+          <h3>剧本到服道化</h3>
+          <p>按角色身份、年龄、阵营、职业、动作需求和场景磨损程度，生成服装层级、妆发方案、随身道具和换装节点。</p>
+          <b>Skill 化重点：角色字段拆解 + 服饰约束 + 四视图继承</b>
+        </div>
+        <div class="extension-card">
+          <h3>剧本到场景资产库</h3>
+          <p>把主场景、次场景和动作空间拆成可复用场景库，记录每个空间的光源、动线、可插入区域和镜头调度用途。</p>
+          <b>Skill 化重点：场景索引 + 动作功能区 + 光影底板</b>
+        </div>
+        <div class="extension-card">
+          <h3>剧本到分镜与镜头表</h3>
+          <p>从事件关系中拆出远景、对峙、中近景、特写、转场和动作段落，自动生成镜头清单、提示词和参考图依赖。</p>
+          <b>Skill 化重点：镜头类型索引 + 情绪节拍 + 参考图锁定</b>
+        </div>
+        <div class="extension-card">
+          <h3>世界观到多案例矩阵</h3>
+          <p>同一世界观下可以继续拆角色、地点、势力、道具、妖兽、建筑和宣传图，形成可搜索、可复跑的资产矩阵。</p>
+          <b>Skill 化重点：统一字段 schema + 跨案例资产复用</b>
+        </div>
+        <div class="extension-card">
+          <h3>质量审核到制作规范</h3>
+          <p>把“好不好看”转成可执行规则：噪点、光影、材质、接地、继承、身份可读和镜头用途都能变成审核项。</p>
+          <b>Skill 化重点：质量门 + 失败回修路径 + 运行日志</b>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quality">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Image2 Quality Gate</div>
+          <h2>Image2 出图后的通用洗图与光影质量门</h2>
+        </div>
+        <p>图像生产里高频出现的不是“模型不会画”，而是画面噪点、碎细节、贴片感和平光问题。该流程在产出后追加一层通用质量门，用来判断是否需要回修或二次优化。</p>
+      </div>
+      <div class="challenge">
+        <b>难点</b>
+        <p>这部分为通用图像质量规则：只保留 image2 产线可复用的清洁、降噪、光影和后期判断，不绑定任何特定题材或项目命名。</p>
+      </div>
+      <div class="quality-gate">
+        <div class="quality-card">
+          <h3>洗图与噪点优化规则</h3>
+          <ul>
+            <li>先分配注意力预算：主细节只给当前主体、主动作、主功能区或主服装结构，背景和远景降权。</li>
+            <li>降低随机碎片：清理伪文字、无意义小纹样、密集裂缝、重复挂饰、碎金属边和噪点式纹理。</li>
+            <li>保留大而可读的形状：场景只保留少量大功能区和主锚点，避免把每个道具都画成独立重点。</li>
+            <li>材质响应要真实：木、石、布、皮革、金属都应有各自粗糙度，不要统一油亮、塑料感或过锐微纹理。</li>
+            <li>人物阶段优先脸、手、服装剪影和主动道具，场景线索只做支撑，不重新抢走视线。</li>
+          </ul>
+          <div class="note">判断口径：画面更干净，但不能被洗平成无光向、无层次、无材质的平面图。</div>
+        </div>
+        <div class="quality-card">
+          <h3>光影与后期优化规则</h3>
+          <ul>
+            <li>每张图都要有明确主光方向，不接受全画面同亮度、无方向白光或棚拍平贴感。</li>
+            <li>人物、服装、地面和道具必须接受同一光源，人物场景和人物特写要继承上游场景光线。</li>
+            <li>保留轮廓光、接触阴影和背景分离，让角色不是贴在场景上的图层。</li>
+            <li>使用受控体积空气、柔化高光、干净黑位、冷暖环境色和电影级调色，不靠满屏粒子或过曝强光制造氛围。</li>
+            <li>高光要符合材质：皮肤哑光，布面漫反射，旧金属低反光，石地和木面避免湿亮塑料感。</li>
+          </ul>
+          <div class="note">判断口径：光影增强空间可信度，而不是用强光、死黑或滤镜掩盖结构问题。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
