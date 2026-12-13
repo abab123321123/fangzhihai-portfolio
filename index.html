@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>方志海作品集</title>
-  <meta name="description" content="方志海 AIGC 游戏美术、Codex Skill 自动化与 AI 影像生成作品集。">
+  <meta name="description" content="方志海 AI 美术设计作品集，收录游戏视觉深化、AI 影像制作与美术工作流实践。">
   <meta property="og:title" content="方志海作品集">
-  <meta property="og:description" content="AIGC 游戏美术 / Codex Skill 自动化 / AI 影像生成">
+  <meta property="og:description" content="AI 美术设计师｜游戏视觉深化与 AI 影像制作">
   <style>
     :root {
       --paper: #090a09;
@@ -350,6 +350,11 @@
         padding: 24px 18px 44px;
       }
 
+      .hero {
+        margin-inline: -18px;
+        padding-inline: 18px;
+      }
+
       .topbar {
         align-items: flex-start;
         flex-direction: column;
@@ -367,28 +372,74 @@
       <div class="hero-content">
         <div class="kicker">Portfolio / AI Production</div>
         <h1>方志海</h1>
-        <p class="lead">AIGC 游戏美术 / Codex Skill 自动化 / AI 影像生成</p>
+        <p class="lead">AI 美术设计师｜游戏视觉深化与 AI 影像制作</p>
         <p class="identity">
-          <span>擅长将世界观设定、视觉规则、ComfyUI 工作流与 Codex Skill 结合，完成角色、场景、分镜与影像内容的生产、管理与校验闭环。</span>
+          <span>基于既定美术方向深化角色和场景，推进方案迭代与视觉落地。也制作 AI 短片，涵盖分镜、镜头生成、声音设计和成片。</span>
         </p>
         <div class="cover-line"></div>
         <div class="cover-tags" aria-label="能力方向">
-          <span>Creature Pipeline</span>
-          <span>Codex Skill Workflow</span>
-          <span>Game Visual System</span>
-          <span>AI Video Short Films</span>
+          <span>角色与场景深化</span>
+          <span>方案延展与动态预演</span>
+          <span>AI 短片制作</span>
         </div>
       </div>
     </section>
 
-    <section class="case-grid" aria-label="案例入口">
-      <a class="case-card" href="portfolio_visual.html">
-        <img class="case-image" src="assets/media/img-c9fa6f0585891c.jpg" alt="" loading="lazy" decoding="async">
-        <span class="status">Pipeline Case</span>
+    <section class="case-grid" id="portfolio-cases" aria-label="案例入口">
+      <a class="case-card" id="beat-rush-card" href="case05_beat_rush.html">
+        <img class="case-image" src="assets/beat-rush/closing-art.webp" alt="" loading="lazy" decoding="async">
+        <span class="status">最新作品</span>
         <div class="case-content">
           <span class="case-number">CASE 01</span>
-          <h2>AI 妖兽资产 Pipeline 复现</h2>
-          <p>基于自建世界观与重构资产，展示从设定输入、规则整理、生成出图到绿幕标准化、联图整理与归档复核的资产生产方法。</p>
+          <h2>节拍狂飙 · 音乐竞速视觉</h2>
+          <p>从车手、载具与赛道选择，到竞速画面和《MAKE ROOM!》120 秒成片。</p>
+          <div class="case-tags">
+            <span>竞速游戏</span>
+            <span>游戏视觉</span>
+            <span>AI 影像</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="case-card" href="case03_euro_slg.html">
+        <img class="case-image" src="assets/media/img-13d89dbfae1778.jpg" alt="" loading="lazy" decoding="async">
+        <span class="status">Game Art</span>
+        <div class="case-content">
+          <span class="case-number">CASE 02</span>
+          <h2>欧美卡通休闲 SLG · 游戏视觉深化</h2>
+          <p>我负责从 0.1 到 1 的视觉转化，推进方案深化与迭代，完成登录画面、角色卡面和场景变体的最终呈现。部分草稿由团队美术同学提供。</p>
+          <div class="case-tags">
+            <span>休闲 SLG</span>
+            <span>角色卡面</span>
+            <span>场景变体</span>
+            <span>3D 风格转化</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="case-card" href="case04_video.html">
+        <img class="case-image" src="assets/media/img-6fcf1027a8a7ce.jpg" alt="" loading="lazy" decoding="async">
+        <span class="status">AI Video</span>
+        <div class="case-content">
+          <span class="case-number">CASE 03</span>
+          <h2>AI 影像制作 · 短片案例</h2>
+          <p>以《断线》《2045 四大名捕》和《暗影港第一集》展示从概念设定、分镜和镜头生成，到声音设计与成片的制作过程。</p>
+          <div class="case-tags">
+            <span>视频生成</span>
+            <span>短片成片</span>
+            <span>镜头调度</span>
+            <span>声音合成</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="case-card" href="portfolio_visual.html">
+        <img class="case-image" src="assets/media/img-c9fa6f0585891c.jpg" alt="" loading="lazy" decoding="async">
+        <span class="status">实践探索</span>
+        <div class="case-content">
+          <span class="case-number">CASE 04</span>
+          <h2>妖兽资产生成 · 流程复现</h2>
+          <p>在 Codex 中调用图像模型，复现原有 ComfyUI 生图流程的步骤与规则，尝试生成妖兽设定、战斗场景融图和绿幕三态素材。</p>
           <div class="case-tags">
             <span>妖兽设定</span>
             <span>场景融图</span>
@@ -400,48 +451,16 @@
 
       <a class="case-card" href="process_case.html">
         <img class="case-image" src="assets/media/img-85d6ae923d71e4.jpg" alt="" loading="lazy" decoding="async">
-        <span class="status">Codex Skill Workflow</span>
+        <span class="status">实践探索</span>
         <div class="case-content">
-          <span class="case-number">CASE 02</span>
-          <h2>AI 视觉资产 Pipeline 复现案例</h2>
-          <p>基于自建世界观与重构资产，搭建角色、场景、人物叙事镜头的自动化读取、索引、生成与审核流程，降低多阶段资产生产的管理成本。</p>
+          <span class="case-number">CASE 05</span>
+          <h2>影视视觉资产 · Codex Skill 流程</h2>
+          <p>编写 Codex Skill 组织场景、角色四视图、人物入景和特写的分阶段生成，用参考图保持角色连续性，并结合人工审核迭代。</p>
           <div class="case-tags">
             <span>Codex Skill</span>
             <span>阶段索引</span>
-            <span>依赖审计</span>
-            <span>参考图锁定</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="case-card" href="case03_euro_slg.html">
-        <img class="case-image" src="assets/media/img-13d89dbfae1778.jpg" alt="" loading="lazy" decoding="async">
-        <span class="status">Production Demo</span>
-        <div class="case-content">
-          <span class="case-number">CASE 03</span>
-          <h2>欧美卡通休闲 SLG 项目整理</h2>
-          <p>整合登录界面、角色卡牌、服装延展、场景变体、建筑方案与 3D 工作流，展示休闲 SLG 项目的视觉落地与产品化包装能力。</p>
-          <div class="case-tags">
-            <span>休闲 SLG</span>
-            <span>英雄预览</span>
-            <span>游戏特色</span>
-            <span>流程整理</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="case-card" href="case04_video.html">
-        <img class="case-image" src="assets/media/img-6fcf1027a8a7ce.jpg" alt="" loading="lazy" decoding="async">
-        <span class="status">AI Video Case</span>
-        <div class="case-content">
-          <span class="case-number">CASE 04</span>
-          <h2>视频生成短片案例整理</h2>
-          <p>以《断线》和《2045四大名捕》展示从概念设定、分镜拆解、镜头生成、声音设计到对口型合成的短片生产能力。</p>
-          <div class="case-tags">
-            <span>视频生成</span>
-            <span>短片成片</span>
-            <span>镜头调度</span>
-            <span>声音合成</span>
+            <span>参考图复用</span>
+            <span>人工审核</span>
           </div>
         </div>
       </a>

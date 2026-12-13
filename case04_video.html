@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>案例四：AI影像短片创作纪事</title>
+  <title>案例二 · AI 影像短片创作纪事</title>
   <style>
     :root {
       --paper: #070707;
@@ -184,8 +184,7 @@
       margin-top: 30px;
     }
 
-    .hero-meta span,
-    .chip {
+    .hero-meta span {
       display: inline-flex;
       align-items: center;
       min-height: 30px;
@@ -312,6 +311,36 @@
       padding: clamp(20px, 3vw, 32px);
     }
 
+    .film-detail-link {
+      display: block;
+    }
+
+    .film-detail-link:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -3px;
+    }
+
+    .film-detail-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 160px;
+      min-height: 48px;
+      margin-bottom: 16px;
+      padding: 8px 16px;
+      border-radius: 5px;
+      background: #dfc386;
+      color: #15110a;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .film-detail-link:hover .film-detail-action,
+    .film-detail-link:focus-visible .film-detail-action {
+      background: #f4db9e;
+    }
+
     .film-title {
       display: flex;
       align-items: flex-start;
@@ -402,90 +431,6 @@
       margin-top: 12px;
     }
 
-    .showcase {
-      display: grid;
-      gap: clamp(34px, 5vw, 70px);
-    }
-
-    .showcase-row {
-      display: grid;
-      grid-template-columns: minmax(270px, 0.34fr) minmax(0, 0.66fr);
-      gap: clamp(22px, 4vw, 52px);
-      align-items: start;
-    }
-
-    .showcase-copy {
-      position: sticky;
-      top: 104px;
-    }
-
-    .showcase-copy h3 {
-      color: #f5ecd8;
-      font-size: clamp(28px, 3.4vw, 48px);
-      line-height: 1.12;
-    }
-
-    .showcase-copy p {
-      margin-top: 16px;
-      color: var(--muted);
-    }
-
-    .asset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .asset-tile {
-      position: relative;
-      overflow: hidden;
-      min-height: 220px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    .asset-tile img {
-      height: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      filter: saturate(0.9) contrast(1.05);
-      transition: transform 360ms ease, filter 260ms ease;
-    }
-
-    .asset-tile:hover img {
-      filter: saturate(1.05) contrast(1.02);
-      transform: scale(1.04);
-    }
-
-    .asset-tile span {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 1;
-      padding: 8px 10px;
-      color: rgba(246, 237, 216, 0.9);
-      background: rgba(0, 0, 0, 0.62);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .clip-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .clip-strip video {
-      aspect-ratio: 16 / 9;
-      height: 100%;
-      object-fit: cover;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
     .footer {
       padding: 44px clamp(24px, 8vw, 170px) 70px;
       color: rgba(237, 226, 204, 0.55);
@@ -496,17 +441,12 @@
 
     @media (max-width: 1080px) {
       .section-head,
-      .film-grid,
-      .showcase-row {
+      .film-grid {
         grid-template-columns: 1fr;
       }
 
       .process-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .showcase-copy {
-        position: static;
       }
     }
 
@@ -522,8 +462,6 @@
         padding-top: 180px;
       }
 
-      .asset-grid,
-      .clip-strip,
       .film-stats,
       .process-grid {
         grid-template-columns: 1fr;
@@ -543,14 +481,13 @@
       <a href="index.html">案例入口</a>
       <a href="#films">短片成片</a>
       <a href="#workflow">生产链路</a>
-      <a href="#assets">镜头资产</a>
     </div>
   </nav>
 
   <header class="hero">
     <div class="hero-content">
-      <div class="kicker">CASE 04 / AI VIDEO SHORT FILMS</div>
-      <h1>AI影像短片创作纪事</h1>
+      <div class="kicker">CASE 02 / AI VIDEO SHORT FILMS</div>
+      <h1>AI 影像短片创作纪事</h1>
       <p class="lead">三个短片从概念设定进入分镜拆解，再完成镜头生成、声音设计与对口型合成。成片、镜头资产和声音文件保持同一制作链路，每个镜头都对应明确的来源与用途。</p>
       <div class="hero-meta">
         <span>3 个短片成片</span>
@@ -584,11 +521,12 @@
               <source src="assets/media/vid-570b03b6e32ad6.mp4" type="video/mp4">
             </video>
           </div>
-          <div class="film-body">
+          <a class="film-body film-detail-link" id="film-duanxian" href="film-duanxian.html" aria-label="查看《断线》详情">
             <div class="film-title">
               <h3>断线</h3>
               <small>NOIR / RAIN / PRESSURE</small>
             </div>
+            <span class="film-detail-action">查看详情 <span aria-hidden="true">→</span></span>
             <p class="note">《澳门风云：断线》第一集故事背景速览：澳门雨夜，一批原本经港口转运的高价值货物在交接途中突然失踪。负责接货的彬彬声称遭人设局围攻，阿海受伤逃回，却始终沉默不语。事发当晚线人失联、通讯中断、监控空白，像是有人提前知道了完整路线。阿雄意识到，这不是普通黑吃黑，而是内部有人断了线。他给彬彬和阿海三天时间找回货物。表面是追货，暗地里却是查内鬼。而阿海，似乎看见了不该看见的人。</p>
             <div class="hero-meta">
               <span>港风犯罪气质</span>
@@ -600,7 +538,7 @@
               <div class="stat"><strong>30</strong><span>镜头视频</span></div>
               <div class="stat"><strong>11</strong><span>声音素材</span></div>
             </div>
-          </div>
+          </a>
         </article>
 
         <article class="film-card">
@@ -609,11 +547,12 @@
               <source src="assets/media/vid-741a1840082e1e.mp4" type="video/mp4">
             </video>
           </div>
-          <div class="film-body">
+          <a class="film-body film-detail-link" id="film-four-catchers" href="film-four-catchers.html" aria-label="查看《2045 四大名捕》详情">
             <div class="film-title">
               <h3>2045 四大名捕</h3>
               <small>CYBER / ACTION / MYSTERY</small>
             </div>
+            <span class="film-detail-action">查看详情 <span aria-hidden="true">→</span></span>
             <p class="note">《2045四大名捕：暗影港》故事背景速览：暗影港是一座悬浮于东南亚虚构群岛的赛博都市。摩天大楼刺破雨幕，霓虹灯光掩盖着疯狂滋长的罪恶。人口贩卖、网络诈骗与地下权力斗争在城市肌理下暗流涌动。法律无法触及阴影深处时，都市名捕成为最后的审判者：先知洞察罪犯心理，旋风以火力粉碎暴力，幽灵以美貌为伪装潜入猎物心脏，黑客掌控数据。针对幕后黑手“金先生”的猎杀网已经张开，猎杀正式开始。</p>
             <div class="hero-meta">
               <span>赛博武侠改编</span>
@@ -625,7 +564,7 @@
               <div class="stat"><strong>59</strong><span>镜头视频</span></div>
               <div class="stat"><strong>1</strong><span>声音氛围</span></div>
             </div>
-          </div>
+          </a>
         </article>
 
         <article class="film-card feature-film">
@@ -684,95 +623,6 @@
           <h3>声音与成片封装</h3>
           <p>补充配音、环境声、音乐氛围和对口型素材，再剪辑成可直接播放的短片案例。</p>
         </article>
-      </div>
-    </section>
-
-    <section class="section" id="assets">
-      <div class="section-head">
-        <div>
-          <div class="kicker">Shot Assets</div>
-          <h2>镜头资产</h2>
-        </div>
-      </div>
-
-      <div class="showcase">
-        <section class="showcase-row">
-          <div class="showcase-copy">
-            <span class="chip">短片 01</span>
-            <h3>断线：港风雨夜压迫感</h3>
-            <p>核心视觉围绕湿冷空间、霓虹反射和角色表演。分镜图用于固定人物、场景和道具关系，镜头视频则负责把雨滴、尘埃、推镜和凝视这些“电影感细节”动起来。</p>
-          </div>
-          <div>
-            <div class="asset-grid">
-              <figure class="asset-tile">
-                <img src="assets/media/img-511cdbdf324c06.jpg" alt="澳门后巷雨夜" loading="lazy" decoding="async">
-                <span>雨夜后巷：建立犯罪片氛围</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-639a729c32952d.jpg" alt="废弃仓库内景" loading="lazy" decoding="async">
-                <span>废弃仓库：主冲突空间</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-ba81b2cd274493.jpg" alt="浩然的威压凝视" loading="lazy" decoding="async">
-                <span>角色凝视：压迫感表演</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-847f2536f78c40.jpg" alt="白金戒指特写" loading="lazy" decoding="async">
-                <span>道具特写：身份与威胁暗示</span>
-              </figure>
-            </div>
-            <div class="clip-strip">
-              <video controls muted preload="metadata" poster="assets/media/img-01b0533850ce91.jpg">
-                <source src="assets/media/vid-e1b3d7ab27b95e.mp4" type="video/mp4">
-              </video>
-              <video controls muted preload="metadata" poster="assets/media/img-a043b961a5030b.jpg">
-                <source src="assets/media/vid-6612de2bd714d9.mp4" type="video/mp4">
-              </video>
-              <video controls muted preload="metadata" poster="assets/media/img-632cad73ec5ad6.jpg">
-                <source src="assets/media/vid-775ffb1ad16b6b.mp4" type="video/mp4">
-              </video>
-            </div>
-          </div>
-        </section>
-
-        <section class="showcase-row">
-          <div class="showcase-copy">
-            <span class="chip">短片 02</span>
-            <h3>2045 四大名捕：赛博武侠动作气质</h3>
-            <p>古典职业名号转译成未来都市身份，宴会厅、雨夜枪械、黑客机房、幽灵角色共同搭建类型片世界。镜头资产服务预告片式节奏。</p>
-          </div>
-          <div>
-            <div class="asset-grid">
-              <figure class="asset-tile">
-                <img src="assets/media/img-4762c93d5e3aab.jpg" alt="极乐塔宴会厅" loading="lazy" decoding="async">
-                <span>极乐塔宴会厅：宏大空间建立</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-f2a74dfe643b04.jpg" alt="幽灵步入宴会厅" loading="lazy" decoding="async">
-                <span>幽灵登场：角色气场镜头</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-826ac85969ee27.jpg" alt="旋风雨中指令" loading="lazy" decoding="async">
-                <span>雨中指令：动作线张力</span>
-              </figure>
-              <figure class="asset-tile">
-                <img src="assets/media/img-1289abde3037b3.jpg" alt="黑客代码倒影" loading="lazy" decoding="async">
-                <span>代码倒影：赛博信息层</span>
-              </figure>
-            </div>
-            <div class="clip-strip">
-              <video controls muted preload="metadata" poster="assets/media/img-613650f194b4dc.jpg">
-                <source src="assets/media/vid-44a80e5f0a1057.mp4" type="video/mp4">
-              </video>
-              <video controls muted preload="metadata" poster="assets/media/img-8fd933db5fc5e9.jpg">
-                <source src="assets/media/vid-59f4c667f23a9c.mp4" type="video/mp4">
-              </video>
-              <video controls muted preload="metadata" poster="assets/media/img-1338b2eb7a3bcc.jpg">
-                <source src="assets/media/vid-23aa5ab8c6c716.mp4" type="video/mp4">
-              </video>
-            </div>
-          </div>
-        </section>
       </div>
     </section>
   </main>

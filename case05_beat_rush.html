@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>节拍狂飙 / BEAT RUSH · 方志海作品集</title>
+  <meta name="description" content="节拍狂飙 BEAT RUSH 的游戏视觉定稿、竞速演示与 MAKE ROOM! 120 秒成片。">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #080912;
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+    }
+
+    .case-page {
+      width: min(1440px, 100%);
+      margin-inline: auto;
+      padding: clamp(12px, 4vw, 56px);
+    }
+
+    .beat-rush {
+      --beat-yellow: #ffdf45;
+      --beat-cyan: #71ecff;
+      min-width: 0;
+      border: 1px solid #42446c;
+      background:
+        radial-gradient(ellipse at 0 6%, #20224d 0, transparent 37rem),
+        radial-gradient(ellipse at 100% 42%, #281735 0, transparent 42rem),
+        #0b0d20;
+      color: #f4f0ff;
+    }
+
+    .beat-rush-header,
+    .beat-rush-gallery {
+      padding: clamp(14px, 3vw, 38px);
+    }
+
+    .beat-rush-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, var(--beat-cyan), #ad75ff, #ff65a9, var(--beat-yellow)) 1;
+    }
+
+    .beat-rush-header h1 {
+      color: var(--beat-yellow);
+      font-size: clamp(20px, 2.7vw, 34px);
+      font-weight: 900;
+    }
+
+    .beat-rush-intro {
+      flex-basis: 100%;
+      margin: 0;
+      color: #e2ddf2;
+      font-size: clamp(14px, 1.4vw, 17px);
+    }
+
+    .beat-rush-header nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .beat-rush-header a {
+      color: var(--beat-cyan);
+      font-size: 14px;
+      font-weight: 700;
+      text-underline-offset: 0.28em;
+    }
+
+    .beat-rush-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+
+    .beat-rush figure {
+      min-width: 0;
+      margin: 0;
+    }
+
+    .beat-rush-wide {
+      grid-column: 1 / -1;
+    }
+
+    .beat-rush img,
+    .beat-rush video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #080916;
+    }
+
+    .beat-rush-gallery figure > img,
+    .beat-rush-gallery figure > .image-preview-button,
+    .beat-rush video,
+    .beat-rush-mosaic {
+      outline: 1px solid #444671;
+    }
+
+    .beat-rush figcaption {
+      padding: 9px 0 0;
+      color: #cfcae5;
+      font-size: 14px;
+    }
+
+    .beat-rush-mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .beat-rush-film {
+      padding-top: clamp(14px, 2.5vw, 32px);
+      border-top: 1px solid #555582;
+      scroll-margin-top: 18px;
+    }
+
+    .beat-rush-film h2 {
+      margin-bottom: 12px;
+      color: var(--beat-yellow);
+      font-size: clamp(17px, 2.4vw, 29px);
+    }
+
+    .image-preview-button {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+
+    .image-preview-button:focus-visible,
+    .image-viewer button:focus-visible,
+    .image-viewer-scroll:focus-visible {
+      outline: 2px solid #71ecff;
+      outline-offset: -2px;
+    }
+
+    .image-viewer {
+      width: min(1440px, calc(100% - 24px));
+      height: min(1000px, calc(100dvh - 24px));
+      padding: 0;
+      border: 1px solid #555582;
+      background: #080916;
+      color: #f4f0ff;
+    }
+
+    .image-viewer[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .image-viewer::backdrop {
+      background: rgba(5, 5, 13, 0.87);
+    }
+
+    .image-viewer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px;
+    }
+
+    .image-viewer button {
+      min-height: 44px;
+      padding: 6px 14px;
+      border: 1px solid #555582;
+      border-radius: 4px;
+      background: #181a32;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .image-viewer-scroll {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .image-viewer-scroll img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .image-viewer-scroll.is-zoomed img {
+      width: 200%;
+      height: auto;
+    }
+
+    @media (max-width: 640px) {
+      .beat-rush-gallery {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="case-page">
+    <section class="beat-rush" id="beat-rush" aria-labelledby="beat-rush-title">
+      <header class="beat-rush-header">
+        <h1 id="beat-rush-title">节拍狂飙 / BEAT RUSH</h1>
+        <nav aria-label="作品导航">
+          <a href="#beat-rush-film">观看完整短片</a>
+          <a href="index.html#beat-rush-card">返回案例入口</a>
+        </nav>
+        <p class="beat-rush-intro">我负责《节拍狂飙》的全案视觉制作，覆盖潮玩、载具、场景、道具和 PV 宣传片。</p>
+      </header>
+      <img src="assets/beat-rush/overview.webp" alt="节拍狂飙 BEAT RUSH 封面，车手和赛车列队亮相于霓虹街道" decoding="async">
+
+      <div class="beat-rush-gallery">
+        <figure>
+          <img src="assets/beat-rush/racer-select.webp" alt="霓虹街道上的车手选择界面与角色卡片" loading="lazy" decoding="async">
+          <figcaption>车手选择</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/beat-rush/vehicle-select.webp" alt="九种音乐主题载具的展示界面" loading="lazy" decoding="async">
+          <figcaption>载具选择</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/beat-rush/track-select.webp" alt="单人竞速界面中可选的六条赛道" loading="lazy" decoding="async">
+          <figcaption>赛道选择</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/beat-rush/garage.webp" alt="霓虹城市中的载具整备界面，展示赛车与可选部件" loading="lazy" decoding="async">
+          <figcaption>车库与载具整备</figcaption>
+        </figure>
+        <figure class="beat-rush-wide">
+          <div class="beat-rush-mosaic">
+            <img src="assets/beat-rush/race-coast.webp" alt="车手穿过海滨赛道，前方分布着发光音符" loading="lazy" decoding="async">
+            <img src="assets/beat-rush/race-street.webp" alt="多名车手在城市街道竞速，画面显示排名与小地图" loading="lazy" decoding="async">
+            <img src="assets/beat-rush/race-key-art.webp" alt="多名车手冲过路口，画面左上方是 BEAT RUSH 标识" loading="lazy" decoding="async">
+            <img src="assets/beat-rush/race-season.webp" alt="车手在赛季广告牌下漂移，街道上浮现音符和光轨" loading="lazy" decoding="async">
+          </div>
+          <figcaption>竞速画面</figcaption>
+        </figure>
+        <figure>
+          <video src="assets/beat-rush/street-demo.mp4" poster="assets/beat-rush/street-demo-frame.webp" controls playsinline preload="none" aria-label="街道竞速演示"></video>
+          <figcaption>街道竞速演示</figcaption>
+        </figure>
+        <figure>
+          <video src="assets/beat-rush/arena-demo.mp4" poster="assets/beat-rush/arena-demo-frame.webp" controls playsinline preload="none" aria-label="竞技场竞速演示"></video>
+          <figcaption>竞技场竞速演示</figcaption>
+        </figure>
+        <figure class="beat-rush-wide">
+          <img src="assets/beat-rush/closing-art.webp" alt="节拍狂飙主视觉，车手与赛车从彩色光轨中冲出" loading="lazy" decoding="async">
+          <figcaption>节拍狂飙主视觉</figcaption>
+        </figure>
+        <section class="beat-rush-film beat-rush-wide" id="beat-rush-film" aria-labelledby="beat-rush-film-title">
+          <h2 id="beat-rush-film-title">MAKE ROOM!</h2>
+          <video src="assets/beat-rush/make-room.mp4" controls playsinline preload="metadata" aria-labelledby="beat-rush-film-title"></video>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog class="image-viewer" id="image-viewer" aria-label="大图预览">
+    <div class="image-viewer-actions">
+      <button type="button" id="image-viewer-zoom">放大</button>
+      <button type="button" id="image-viewer-close" autofocus>关闭</button>
+    </div>
+    <div class="image-viewer-scroll" tabindex="0" aria-label="图片查看区">
+      <img alt="">
+    </div>
+  </dialog>
+  <script>
+    const viewer = document.querySelector("#image-viewer");
+    const viewerScroll = viewer.querySelector(".image-viewer-scroll");
+    const viewerImage = viewerScroll.querySelector("img");
+    const zoomButton = document.querySelector("#image-viewer-zoom");
+
+    for (const artwork of document.querySelectorAll("#beat-rush img")) {
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "image-preview-button";
+      trigger.setAttribute("aria-label", `查看大图：${artwork.alt}`);
+      trigger.setAttribute("aria-haspopup", "dialog");
+      artwork.before(trigger);
+      trigger.append(artwork);
+
+      trigger.addEventListener("click", () => {
+        viewerImage.alt = artwork.alt;
+        viewerImage.src = artwork.currentSrc || artwork.src;
+        viewerScroll.classList.remove("is-zoomed");
+        zoomButton.textContent = "放大";
+        viewer.showModal();
+        viewerScroll.scrollTo(0, 0);
+      });
+    }
+
+    zoomButton.addEventListener("click", () => {
+      const zoomed = viewerScroll.classList.toggle("is-zoomed");
+      zoomButton.textContent = zoomed ? "适应窗口" : "放大";
+      viewerScroll.scrollTo(0, 0);
+    });
+
+    document.querySelector("#image-viewer-close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+  </script>
+</body>
+</html>
