@@ -147,63 +147,43 @@
     }
 
     .image-preview-button:focus-visible,
-    .image-viewer button:focus-visible,
-    .image-viewer-scroll:focus-visible {
+    .image-viewer button:focus-visible {
       outline: 2px solid #71ecff;
       outline-offset: -2px;
     }
 
+    html:has(.image-viewer[open]) {
+      overflow: hidden;
+    }
+
     .image-viewer {
       width: min(1440px, calc(100% - 24px));
-      height: min(1000px, calc(100dvh - 24px));
+      height: min(940px, calc(100dvh - 84px));
+      max-height: calc(100% - 2em - 66px);
+      margin: auto;
       padding: 0;
       border: 1px solid #555582;
       background: #080916;
-      color: #f4f0ff;
-    }
-
-    .image-viewer[open] {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
+      cursor: zoom-out;
     }
 
     .image-viewer::backdrop {
       background: rgba(5, 5, 13, 0.87);
     }
 
-    .image-viewer-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 8px;
-    }
-
-    .image-viewer button {
-      min-height: 44px;
-      padding: 6px 14px;
-      border: 1px solid #555582;
-      border-radius: 4px;
-      background: #181a32;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .image-viewer-scroll {
-      overflow: auto;
-      overscroll-behavior: contain;
-    }
-
-    .image-viewer-scroll img {
-      display: block;
+    .image-viewer button,
+    .image-viewer img {
       width: 100%;
       height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: block;
+      cursor: zoom-out;
       object-fit: contain;
-    }
-
-    .image-viewer-scroll.is-zoomed img {
-      width: 200%;
-      height: auto;
     }
 
     @media (max-width: 640px) {
@@ -276,19 +256,14 @@
     </section>
   </main>
   <dialog class="image-viewer" id="image-viewer" aria-label="大图预览">
-    <div class="image-viewer-actions">
-      <button type="button" id="image-viewer-zoom">放大</button>
-      <button type="button" id="image-viewer-close" autofocus>关闭</button>
-    </div>
-    <div class="image-viewer-scroll" tabindex="0" aria-label="图片查看区">
+    <button type="button" autofocus aria-label="点击收起大图">
       <img alt="">
-    </div>
+    </button>
   </dialog>
   <script>
     const viewer = document.querySelector("#image-viewer");
-    const viewerScroll = viewer.querySelector(".image-viewer-scroll");
-    const viewerImage = viewerScroll.querySelector("img");
-    const zoomButton = document.querySelector("#image-viewer-zoom");
+    const stage = viewer.querySelector("button");
+    const viewerImage = stage.querySelector("img");
 
     for (const artwork of document.querySelectorAll("#beat-rush img")) {
       const trigger = document.createElement("button");
@@ -302,23 +277,11 @@
       trigger.addEventListener("click", () => {
         viewerImage.alt = artwork.alt;
         viewerImage.src = artwork.currentSrc || artwork.src;
-        viewerScroll.classList.remove("is-zoomed");
-        zoomButton.textContent = "放大";
         viewer.showModal();
-        viewerScroll.scrollTo(0, 0);
       });
     }
 
-    zoomButton.addEventListener("click", () => {
-      const zoomed = viewerScroll.classList.toggle("is-zoomed");
-      zoomButton.textContent = zoomed ? "适应窗口" : "放大";
-      viewerScroll.scrollTo(0, 0);
-    });
-
-    document.querySelector("#image-viewer-close").addEventListener("click", () => viewer.close());
-    viewer.addEventListener("click", (event) => {
-      if (event.target === viewer) viewer.close();
-    });
+    viewer.addEventListener("click", () => viewer.close());
   </script>
 </body>
 </html>
